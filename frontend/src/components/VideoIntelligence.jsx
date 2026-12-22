@@ -57,7 +57,11 @@ export default function VideoIntelligence({
   const [speed, setSpeed] = useState(1)
   const [showBoxes, setShowBoxes] = useState(true)
   const [classFilter, setClassFilter] = useState('all')
+  const [localMediaUnavailableFor, setLocalMediaUnavailableFor] = useState({})
   const stageRef = useRef(null)
+
+  const useLocalMedia = Boolean(activeClipId && !localMediaUnavailableFor[activeClipId])
+  const localFrameUrl = useLocalMedia ? `/api/local-media/${activeClipId}/frame/${idx}` : null
 
   const loading = Boolean(activeClipId && loadedClipId !== activeClipId)
 
@@ -263,7 +267,7 @@ export default function VideoIntelligence({
               </div>
             </div>
 
-            {/* Normalized Detection Canvas */}
+            {/* Normalized Detection Canvas (with local-only real annotated frame when available) */}
             <div className="relative aspect-video w-full bg-[#1a1d1e]">
               {loading ? (
                 <div className="flex h-full items-center justify-center text-xs text-[#dbd0bd]">
@@ -273,6 +277,20 @@ export default function VideoIntelligence({
                 <div className="flex h-full items-center justify-center px-6 text-center text-xs text-red-300">
                   {error}
                 </div>
+              ) : localFrameUrl ? (
+                <>
+                  <img
+                    src={localFrameUrl}
+                    alt={`${activeClipId} frame ${idx}`}
+                    className="block h-full w-full object-contain"
+                    onError={() =>
+                      setLocalMediaUnavailableFor((prev) => ({ ...prev, [activeClipId]: true }))
+                    }
+                  />
+                  <span className="pointer-events-none absolute left-2.5 top-2.5 rounded bg-[#143a2e]/85 px-2 py-0.5 font-mono text-[10px] text-[#fafaf7]">
+                    Local preview · not hosted publicly
+                  </span>
+                </>
               ) : (
                 <svg viewBox="0 0 1000 562.5" className="block h-full w-full">
                   <defs>

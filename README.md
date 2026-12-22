@@ -1,65 +1,253 @@
 # DroneWatch AI
 
-Drone Security Analyst Agent prototype for the FlytBase assignment. A docked drone monitors a fixed property daily, indexes video frames and telemetry frame-by-frame in SQLite, tracks events across visits, and raises deterministic, explainable security alerts.
+**Drone Security Analyst Agent** — a modular, explainable security monitoring and evidence investigation platform built for the **FlytBase** assignment.
 
-> **Current Status:** Milestone 1 — Deployable skeleton (`GET /api/health` + React status shell + Docker + Render Blueprint). Full simulation, frame index, events, alert rules, and search arrive in Milestone 2.
+A docked drone patrols a fixed property daily, indexes telemetry and video frames sequentially in SQLite, tracks separate visitor and vehicle sessions, and raises **deterministic, rule-based security alerts** on the exact frame where a threshold is met. An optional read-only **LangGraph + Gemini** analyst answers follow-up questions with clickable `frame_id` citations—while never deciding alerts.
 
-## Architecture & Spec
-See [docs/spec_and_architecture.md](docs/spec_and_architecture.md) for the short feature spec and pipeline diagram.
+- **Live Demo:** https://drone-watch-t61j.onrender.com/
+- **Repository:** https://github.com/PremBorde/Drone_Watch
+- **Display Timezone:** `Asia/Kolkata` (IST, `+05:30`)
 
-Backend modules (`backend/app/`):
-- `ingestion/` — validate and order incoming telemetry & frames
-- `detection/` — normalize detections and build one-line frame descriptions
-- `events/` — group continuous presence into separate visit sessions
-- `rules/` — deterministic, configurable alert rules (never LLM-decided)
-- `storage/` — parameterized SQLite storage
-- `agent/` — optional LangGraph + Gemini analyst (Milestone 5)
-- `api/` — FastAPI HTTP endpoints
+---
+
+## Core Capabilities
+
+| Area | What it does |
+| --- | --- |
+| **Frame-by-frame ingestion** | Processes telemetry and frame observations sequentially in timestamp order. Stores every frame—including empty frames—with idempotent duplicate prevention. |
+| **Session & event tracking** | Groups continuous object presence per visitor/vehicle session. A presence gap `> 3 s` closes the visit; exit and re-entry create a new event. |
+| **Deterministic alerts** | Configurable rules raise alerts once per incident on the exact triggering frame (loitering `≥ 60 s`, blocked emergency exit `≥ 30 s` stationary) with concrete action recommendations. |
+| **4-workspace Command Center** | Single-row horizontal top navigation: **Overview**, **Video Intelligence**, **Investigations**, and **Simulation Lab**, plus a collapsible right panel (**Incidents**, **Evidence**, **Analyst**). |
+| **Threshold replay (differentiator)** | Adjust loitering, blocked-exit, and presence-gap thresholds and replay the exact same stored frames to compare baseline vs. experimental alerts. |
+| **Combined evidence search** | Parameterized SQL search by free text, object class, zone, scenario, source, and IST start/end timestamps with real pagination (`total_frames`, `offset`, `limit`). |
+| **Real-clip CV pipeline (local)** | Preprocessed 5 real clips via OpenCV + YOLO + ByteTrack (`backend/data/prerecorded/*.json`), keeping heavy CV libraries and raw videos out of Docker/Render. |
+| **Read-only AI Analyst** | LangGraph + Gemini (`gemini-2.5-flash`) agent with 3 read-only tools (`search_events`, `get_evidence`, `summarize_scenario`), clickable frame citations, rate limiting (`429`), and deterministic fallback when no API key is configured. |
+
+---
+
+## Command Center Workspaces
+
+1. **Overview** — Compact KPI strip, interactive illustrative architectural site plan (clickable zones and buildings), severity-sorted incidents linked to exact evidence frames, and synchronized event timeline.
+2. **Video Intelligence** — Supports all 5 prerecorded clips (`clip-bicycle`, `clip-highway`, `clip-parking-lot`, `clip-traffic`, `clip-warehouse`) with bounding boxes (`bbox_norm`), confidence scores, ByteTrack IDs, play/pause, seek, playback speed, class filter, fullscreen, and verified processing metadata.
+   - **Local mode (`APP_ENV != production`):** Automatically serves real annotated JPEG frames from local-only `backend/data/annotated_previews/` via `/api/local-media/{scenario_id}/frame/{frame_index}` (gitignored and excluded from Docker).
+   - **Public Render mode:** Honestly falls back to the lightweight normalized bounding-box replay canvas (raw MP4s are excluded pending redistribution licensing confirmation).
+3. **Investigations** — Combined SQL search across all scenarios, quick reviewer queries (e.g., *Truck visits*, *Midnight gate loitering*, *Emergency exit*), `Events` and `Frames` tabs, 50-row pagination, and shared tracking-uncertainty explanations.
+4. **Simulation Lab** — Interactive loitering, blocked-exit, and presence-gap sliders with side-by-side baseline vs. experimental alert diffs, plus inline custom JSON scenario ingestion (observations only—prewritten alerts are rejected with `422`).
+
+---
+
+## Architecture
+
+```text
+Telemetry + Frame Observations (simulated JSON or local YOLO + ByteTrack JSON)
+        │
+        ▼
+  [ingestion]   Schema validation, timezone-aware timestamps, upload limits, atomic batch insert
+        │
+        ▼
+  [detection]   Normalize detections, build one-line description per frame
+        │
+        ▼
+   [events]     Track continuous presence per session (gap > 3 s splits visits)
+        │
+        ▼
+   [rules]      Deterministic checks (loitering, blocked exit) evaluated frame by frame
+        │
+        ▼
+  [storage]     SQLite (parameterized queries, WAL disabled / journal_mode=delete)
+        │
+        ├──▶ [api]    FastAPI endpoints (health, scenarios, frames, events, alerts, search, replay, ingest, agent)
+        │       │
+        │       ▼
+        │    [React + Vite + Tailwind CSS Command Center]
+        │
+        └──▶ [agent]  Optional read-only LangGraph + Gemini analyst (3 tools, cites frame IDs)
+```
+
+See [docs/spec_and_architecture.md](docs/spec_and_architecture.md) for the short feature spec and design rationale.
+
+---
+
+## Seeded Scenarios (9 Total)
+
+- **4 Simulated Scenarios:**
+  - `sim-blue-f150-twice` — Blue Ford F150 entering twice across separate visits (colour/model explicitly marked as simulated labels; track IDs do not prove identity across visits).
+  - `sim-midnight-loitering` — Person at main gate `23:59:45` to `00:01:10` IST (`85 s` dwell; single alert at `00:00:45` under `60 s` rule, zero alerts under `90 s` rule).
+  - `sim-blocked-exit` — Vehicle stationary in emergency exit for `35 s` (alert at `30 s`) vs. pass-through vehicle (no alert).
+  - `sim-mixed-patrol` — Multi-object patrol with empty frames and mixed activity.
+- **5 Prerecorded Real-Clip Scenarios** (`60` frames each, `5.0 FPS` sampling, `imgsz=960`, `conf=0.25`, top 50 detections/frame):
+  - `clip-bicycle`, `clip-highway`, `clip-parking-lot`, `clip-traffic` — `visdrone-yolov8s` (outdoor aerial).
+  - `clip-warehouse` — `coco-yolo11n` (indoor).
+
+> **Note:** Exact ground-truth Precision, Recall, F1, and Mean IoU for the 5 real clips remain **pending** manual human annotation via `backend/data/gt_frames/annotate.html`. No metrics are fabricated.
+
+---
+
+## Measured Experiments (Simulated, Hand-Labelled)
+
+Full tables and methodology are recorded in [docs/experiments.md](docs/experiments.md).
+
+1. **Per-frame alerting vs. once-per-incident alerting** (3 incidents):
+   - Naive per-frame: **78 alerts** (`75` duplicates)
+   - Stateful `RuleEngine`: **3 alerts** (`0` missed, `0` false, `0` duplicates)
+2. **Loitering threshold trade-off (`60 s` vs. `90 s`)** on normal and suspicious visits:
+   - `60 s` caught `3/3` suspicious visits and flagged `1/3` normal (`70 s` visit)
+   - `90 s` kept `3/3` normal visits quiet, but missed the `85 s` midnight incident
+3. **SQLite batch ingestion optimization** (WAL disabled, atomic single-transaction insert per scenario):
+   - Full `pytest` suite dropped from **`150.65 s` → `4.61 s`** (**32.7× faster**)
+   - Cold startup seeding of all 9 scenarios: **`0.547 s`**
+
+Additional CV benchmarks are in [docs/milestone4_results.md](docs/milestone4_results.md) and [docs/milestone4_1_results.md](docs/milestone4_1_results.md).
+
+---
+
+## Key API Endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health status, version, timezone, active thresholds, AI status, loaded scenarios count |
+| `GET` | `/api/scenarios` | List all loaded scenarios (simulated, prerecorded, custom) |
+| `GET` | `/api/frames` | Paginated frame index (`total_frames`, `offset`, `limit`, `source`, `zone`, `object_type`, `start_time`, `end_time`, `include_observations`) |
+| `GET` | `/api/events` | Tracked visitor/vehicle events with context notes and dwell times |
+| `GET` | `/api/alerts` | Deterministic security alerts sorted by priority |
+| `GET` | `/api/search` | Combined deterministic SQL search across events and frames |
+| `POST` | `/api/ingest` | Ingest a custom JSON scenario (observations only; rejects prewritten alerts with `422`) |
+| `POST` | `/api/replay` | Replay stored frames with custom thresholds and return alert diffs vs. baseline |
+| `GET` | `/api/agent/summary` | One-sentence scenario summary (Gemini or deterministic fallback) |
+| `POST` | `/api/agent/ask` | Read-only LangGraph + Gemini Q&A citing exact `frame_id`s |
+| `GET` | `/api/local-media/{scenario_id}/frame/{frame_index}` | Local-only annotated JPEG preview frame (always `404` when `APP_ENV=production`) |
+
+---
+
+## Project Structure
+
+```text
+DroneWatch/
+├── backend/
+│   ├── app/
+│   │   ├── agent/          # LangGraph + Gemini read-only analyst & rate limiter
+│   │   ├── api/            # FastAPI routes
+│   │   ├── detection/      # Detection normalization & frame descriptions
+│   │   ├── events/         # Session tracking (gap > 3 s split)
+│   │   ├── ingestion/      # Pydantic schemas, batch pipeline, simulated fixtures
+│   │   ├── rules/          # Deterministic alert rules engine
+│   │   ├── storage/        # Parameterized SQLite storage & migrations
+│   │   ├── config.py       # Environment configuration
+│   │   └── main.py         # App factory, startup seeding, SPA static serving
+│   ├── data/prerecorded/   # Lightweight preprocessed M4.1 JSON detections (~3.5 MB)
+│   ├── scripts/            # Local CV extraction, evaluator, and experiment runners
+│   ├── tests/              # Pytest suite (rules, batch ingest, M4 CV helpers, M5 agent)
+│   ├── requirements.txt    # Lightweight production dependencies
+│   └── requirements-cv.txt # Local-only CV dependencies (OpenCV, Ultralytics, lap)
+├── frontend/
+│   ├── public/             # Custom vector DroneWatch logo SVG
+│   └── src/
+│       ├── components/     # VideoIntelligence, InvestigationsView, SimulationLabView,
+│       │                   # PropertySchematic, InteractiveTimeline, AnalystPanel
+│       ├── utils/          # IST formatting, zone/source labels
+│       ├── api.js          # Backend API client
+│       └── App.jsx         # Single-row top-nav Command Center shell
+├── docs/                   # Architecture, experiments, CV results, report draft, AI log
+├── Dockerfile              # Multi-stage build (Node 22 → Python 3.11 slim)
+├── render.yaml             # Render free-tier Blueprint
+└── .env.example            # Environment variable reference
+```
+
+---
 
 ## Local Development
 
-### Backend
+### 1. Backend
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\Activate.ps1   # Linux/macOS: source .venv/bin/activate
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# Linux / macOS:
+# source .venv/bin/activate
+
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-Run checks:
+*(Optional, local CV & local annotated frame previews only)*:
 ```bash
-pytest
-ruff check .
+pip install -r requirements-cv.txt
 ```
 
-### Frontend
+### 2. Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Run checks:
+### 3. Single-process build (same as Docker/Render)
 ```bash
-npm run lint
-npm run build
+cd frontend && npm run build
+cd ..
+# PowerShell:
+$env:STATIC_DIR = (Resolve-Path frontend\dist).Path
+backend\.venv\Scripts\uvicorn.exe app.main:app --app-dir backend --port 8000
 ```
 
-## Docker (Single Container)
+### Environment Variables
+Copy `.env.example` to `.env` as needed:
+- `APP_ENV` (`development` | `production`) — disables `/api/local-media/*` when `production`.
+- `DEFAULT_TIMEZONE` (default `Asia/Kolkata`).
+- `DATABASE_PATH` (default `./data/dronewatch.db`).
+- `LOITERING_THRESHOLD_SECONDS` (`60`), `BLOCKED_EXIT_THRESHOLD_SECONDS` (`30`), `PRESENCE_GAP_SECONDS` (`3`).
+- `GEMINI_API_KEY` (optional; deterministic fallback used if unset), `GEMINI_MODEL` (`gemini-2.5-flash`), `AI_RATE_LIMIT_PER_MINUTE` (`10`).
+- `MAX_UPLOAD_BYTES` (`5242880`).
+
+---
+
+## Verification & Checks
+
+```bash
+# Backend
+backend/.venv/Scripts/ruff.exe check backend
+backend/.venv/Scripts/pytest.exe backend
+
+# Frontend
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+---
+
+## Docker & Render Deployment
+
 ```bash
 docker build -t dronewatch-ai .
-docker run --rm -p 8000:8000 -e PORT=8000 dronewatch-ai
+docker run --rm -p 8000:8000 -e PORT=8000 -e APP_ENV=production dronewatch-ai
 ```
-Open `http://localhost:8000` (UI) or `http://localhost:8000/api/health` (JSON health check).
 
-## Deploy to Render (Free Tier)
-1. Push this repository to GitHub (`PremBorde/Drone_Watch`).
-2. In Render, choose **New → Blueprint** and select `PremBorde/Drone_Watch` (uses `render.yaml`), or create a **Web Service** using the repo's `Dockerfile`.
-3. Render free tier notes: 512 MB RAM, ~0.1 CPU, **ephemeral disk** (SQLite resets on restart/cold start), spins down after 15 minutes of inactivity.
+Deploy on Render via **New → Blueprint** using `render.yaml`, or as a **Web Service** using the root `Dockerfile`. On Render free tier (512 MB RAM, ephemeral disk), SQLite is recreated and seeded with all 9 scenarios on startup in under a second.
 
-## Planned Next Steps (Not in Prototype)
-- Login & role-based access control
-- Managed PostgreSQL instead of ephemeral SQLite
-- Queues & microservices for multi-drone streams
-- Vector database for semantic history search
+---
+
+## Documentation
+
+- [docs/spec_and_architecture.md](docs/spec_and_architecture.md) — Feature spec, pipeline diagram, and engineering trade-offs
+- [docs/experiments.md](docs/experiments.md) — Measured alerting & threshold trade-off experiments
+- [docs/milestone4_results.md](docs/milestone4_results.md) — Initial COCO YOLO11n real-clip evaluation
+- [docs/milestone4_1_results.md](docs/milestone4_1_results.md) — VisDrone optimization & tracking comparison
+- [docs/milestone4_clip_guide.md](docs/milestone4_clip_guide.md) — How to run the local CV pipeline and evaluate detections
+- [docs/report_draft.md](docs/report_draft.md) — Living assignment report draft
+- [docs/AI_LOG.md](docs/AI_LOG.md) — Verifiable log of AI-assisted development and verification
+
+---
+
+## Honest Limitations & Out-of-Scope Next Steps
+
+**Current Limitations**
+- **Ground-truth CV metrics pending:** Precision, Recall, F1, and Mean IoU for the 5 real clips require manual human bounding-box annotation (`backend/data/gt_frames/annotate.html`).
+- **Video licensing:** Raw MP4s (`Videos/`), model weights (`*.pt`), and annotated previews are excluded from Git and Render pending redistribution permission; public Render uses indexed bounding-box replay.
+- **Simulated attributes:** Colour and model attributes in simulated scenarios (e.g., *blue Ford F150*) come from simulated labels and are not verified plates or cross-visit identities.
+
+**Production Next Steps**
+- Authentication & role-based access control (guard vs. property owner)
+- Managed PostgreSQL + object storage for video clips and snapshots
+- Message queue (e.g., Redis/Kafka) for multi-drone ingestion and background workers
+- Vector database for semantic search across long-term patrol history

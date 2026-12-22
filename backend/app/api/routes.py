@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from app.agent.analyst import (
     SlidingWindowRateLimiter,
@@ -353,3 +355,45 @@ async def agent_ask_endpoint(request: Request, payload: AgentAskRequest) -> dict
         model_name=settings.gemini_model,
         llm_override=llm_override,
     )
+
+
+_SAFE_CLIP_ID_RE = re.compile(r"^clip-[a-z0-9-]+$")
+_LOCAL_PREVIEWS_DIR = Path(__file__).resolve().parents[2] / "data" / "annotated_previews"
+
+
+@router.get("/local-media/{scenario_id}/frame/{frame_index}")
+async def local_annotated_frame_endpoint(scenario_id: str, frame_index: int) -> Response:
+    """Serve a JPEG frame from local-only M4.1 annotated previews (never in production)."""
+    settings = get_settings()
+    if settings.app_env.lower() == "production":
+        raise HTTPException(status_code=404, detail="Local media disabled in production.")
+    if not _SAFE_CLIP_ID_RE.match(scenario_id) or frame_index < 0:
+        raise HTTPException(status_code=404, detail="Invalid clip or frame index.")
+
+    video_path = _LOCAL_PREVIEWS_DIR / f"{scenario_id}_m4_1_annotated.mp4"
+    if not video_path.is_file():
+        raise HTTPException(status_code=404, detail="Local annotated preview not found.")
+
+    try:
+        import cv2
+    except ImportError as exc:
+        raise HTTPException(status_code=404, detail="OpenCV not installed locally.") from exc
+
+    cap = cv2.VideoCapture(str(video_path))
+    try:
+        if not cap.isOpened():
+            raise HTTPException(status_code=404, detail="Could not open local preview video.")
+        cap.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
+        ok, frame = cap.read()
+        if not ok or frame is None:
+            raise HTTPException(status_code=404, detail="Frame index out of range.")
+        ok_enc, buf = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+        if not ok_enc:
+            raise HTTPException(status_code=500, detail="Failed to encode preview frame.")
+        return Response(
+            content=buf.tobytes(),
+            media_type="image/jpeg",
+            headers={"Cache-Control": "public, max-age=300"},
+        )
+    finally:
+        cap.release()
