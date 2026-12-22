@@ -52,7 +52,7 @@ Executed directly against the deployed Render free-tier service (no localhost):
 | `clip-traffic` | 60 | 0 | 2,999 | 2,999 | 159 | `car`, `motorcycle`, `truck`, `van` | `visdrone-yolov8s` |
 | `clip-warehouse` | 60 | 3 | 143 | 143 | 12 | `person`, `truck` | `coco-yolo11n` |
 
-**Ground-truth annotation status:** `15` representative JPEG frames exist in `backend/data/gt_frames/`, along with `ground_truth_bbox_template.json` and `annotate.html`. **No completed human ground-truth JSON exists yet**, so Precision, Recall, F1, and Mean IoU are **NOT fabricated or claimed**.
+**Ground-truth annotation status:** Completed for **`9 / 15`** manually annotated frames (`90` GT boxes; `clip-parking-lot` and `clip-traffic` left `null` and excluded). See [cv_evaluation_results.md](cv_evaluation_results.md) for full measured results. Controlled `@960, conf=0.25` uncapped: Baseline `yolo11n` F1 **`15.25%`** (P `32.14%`, R `10.00%`) vs Optimized Hybrid F1 **`22.68%`** (P `21.15%`, R `24.44%`; **`+7.43 pp` F1**, **`+28.96 pp` F1 on `car`**, **`+34.92 pp` F1 on `clip-highway`**). Deployed tracked JSON (`bytetrack_aerial.yaml`) scored F1 `9.58%` due to track confirmation lag/drift.
 
 ---
 

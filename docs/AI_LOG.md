@@ -152,3 +152,13 @@ This log records only what actually happened during development: prompts, output
   - Enhanced `frontend/src/components/AnalystPanel.jsx` with controlled props, `variant="workspace" | "compact"`, scenario-specific suggested prompts, and an `Expand` button in the compact panel.
 - **Verification:** `npm --prefix frontend run lint` (0 errors, 0 warnings), `npm --prefix frontend run build` (`vite v8.4.5`, `1.84s`), `ruff check backend` (`All checks passed!`), `pytest backend` verified passing.
 - **Honest limitation:** Automated browser screenshots could not be captured because Chrome remote debugging (`DevToolsActivePort`) is disabled locally.
+
+## Entry 17 — Final Quantitative CV Evaluation on Human GT (2026-12-22)
+- **User provided:** Manual human ground-truth bounding boxes (`ground_truth_bbox.json`) covering `9 / 15` frames (`90` boxes across `clip-bicycle`, `clip-highway`, `clip-warehouse`; `6` dense aerial frames left `null` and excluded).
+- **Script:** Created reproducible `backend/scripts/run_cv_eval.py` (normalized `[0..1]`, class-aware greedy one-to-one matching at `IoU ≥ 0.50`, uncapped `max_det=300`, separate row for deployed 50-obs tracked JSONs).
+- **Measured results:**
+  - Baseline `yolo11n @ 640`: P `27.27%`, R `6.67%`, F1 `10.71%` (`38.4 ms/f`).
+  - Baseline `yolo11n @ 960` (controlled): P `32.14%`, R `10.00%`, F1 `15.25%` (`66.5 ms/f`).
+  - Optimized Hybrid `@ 960`: P `21.15%`, R `24.44%`, F1 `22.68%` (`147.7 ms/f`) — **`+7.43 pp` F1**, **`+34.92 pp` F1 on `clip-highway`**, **`+28.96 pp` F1 on `car`**, `-10.99 pp` Precision (mostly cyclist `person` vs `bicycle` taxonomy mismatch).
+  - Deployed tracked JSON (`bytetrack_aerial.yaml`, capped 50): P `10.39%`, R `8.89%`, F1 `9.58%`.
+- **Docs updated:** Created `docs/cv_evaluation_results.md`, synced `README.md`, `docs/test_results.md`, `docs/report_draft.md`.

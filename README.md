@@ -111,7 +111,7 @@ See [docs/spec_and_architecture.md](docs/spec_and_architecture.md) for the short
   - `clip-bicycle`, `clip-highway`, `clip-parking-lot`, `clip-traffic` — `visdrone-yolov8s` (outdoor aerial).
   - `clip-warehouse` — `coco-yolo11n` (indoor).
 
-> **Note:** Exact ground-truth Precision, Recall, F1, and Mean IoU for the 5 real clips remain **pending** manual human annotation via `backend/data/gt_frames/annotate.html`. No metrics are fabricated.
+> **CV Evaluation Summary:** Evaluated against `9 / 15` manually annotated human ground-truth frames (`90` boxes, `IoU ≥ 0.50`, uncapped `@960, conf=0.25`): Baseline `yolo11n` F1 **`15.25%`** vs. Optimized Hybrid (`visdrone-yolov8s` outdoor + `yolo11n` warehouse) F1 **`22.68%`** (**`+7.43 pp` F1**, **`+34.92 pp` F1 on `clip-highway`**, **`+28.96 pp` F1 on `car`**; overall Precision dropped `-10.99 pp` primarily from cyclist `person` vs `bicycle` label mismatch). See [docs/cv_evaluation_results.md](docs/cv_evaluation_results.md).
 
 ---
 
