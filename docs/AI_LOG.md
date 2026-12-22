@@ -33,3 +33,13 @@ This log records only what actually happened during development: prompts, output
   - `scripts/run_experiments.py` → generated `docs/experiments.md`:
     - Exp 1: naive per-frame `78` alerts (`75` duplicates) vs. stateful `3` alerts (`0` missed, `0` false, `0` duplicates).
     - Exp 2: `60 s` threshold caught `3/3` suspicious, flagged `1/3` normal (`4` total); `90 s` threshold caught `2/3` suspicious (`1` missed), flagged `0/3` normal (`2` total).
+
+## Entry 4 — Milestone 3 Build (One-Screen Dashboard & Threshold Replay)
+- **Date (IST):** 2026-12-22
+- **User Prompt:** Approved Milestone 3 plan ("Appoved").
+- **AI Output:** Built `frontend/src/api.js`, `frontend/src/components/ReplayPanel.jsx`, `frontend/src/components/IngestModal.jsx`, and full one-screen dashboard in `frontend/src/App.jsx` (scenario selector, `SIMULATED` badges, threshold replay with diff explanations, deterministic search + quick reviewer chips, alerts with recommendations & uncertainty notes, event timeline, frame-by-frame evidence panel, and observation-only scenario ingest modal).
+- **Verification:**
+  - First `eslint .` caught `react-hooks/set-state-in-effect` in `App.jsx`; fixed by moving async bootstrap inside `useEffect` with an `active` cleanup flag.
+  - `npm run lint` → 0 errors.
+  - `npm run build` → `vite v8.4.5` built `dist/` in 832 ms.
+  - Backend `ruff check .` → `All checks passed!`, `pytest` → `8 passed, 1 warning in 13.01s`.

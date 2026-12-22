@@ -1,0 +1,45 @@
+async function requestJson(url, options = {}) {
+  const res = await fetch(url, options)
+  const contentType = res.headers.get('content-type') || ''
+  const data = contentType.includes('application/json') ? await res.json() : await res.text()
+  if (!res.ok) {
+    const detail = typeof data === 'object' && data?.detail ? data.detail : `HTTP ${res.status}`
+    throw new Error(detail)
+  }
+  return data
+}
+
+export function fetchHealth() {
+  return requestJson('/api/health')
+}
+
+export function fetchScenarios() {
+  return requestJson('/api/scenarios')
+}
+
+export function searchData(params = {}) {
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && String(v).trim() !== '') {
+      qs.set(k, String(v).trim())
+    }
+  })
+  const query = qs.toString()
+  return requestJson(`/api/search${query ? `?${query}` : ''}`)
+}
+
+export function replayWithThresholds(payload) {
+  return requestJson('/api/replay', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+export function ingestScenarioJson(rawJsonString) {
+  return requestJson('/api/scenarios/ingest', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: rawJsonString,
+  })
+}

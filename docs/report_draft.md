@@ -30,10 +30,19 @@ See [spec_and_architecture.md](spec_and_architecture.md) for the short feature s
   - `npm run lint` — passed with 0 errors.
   - `npm run build` — succeeded (`vite v8.4.5`, 279 ms).
   - Local Uvicorn smoke test serving built `frontend/dist` — `GET /api/health` returned 200 JSON (`timezone: Asia/Kolkata`, `+05:30`), `GET /` returned 200 with SPA `id="root"`.
-  - *Pending:* Local `docker build` (Docker Desktop daemon was not running) and live Render URL check.
+  - **Deployed & verified live:** `https://drone-watch-t61j.onrender.com/` (`GET /api/health` HTTP 200, `environment: production`, `ai_configured: false`; `GET /` HTTP 200).
+- **Milestone 2 (verified 2026-12-22):**
+  - `ruff check .` — All checks passed.
+  - `pytest` — `8 passed, 1 warning in 12.06s` (59/60/61 s boundaries, midnight IST case + 90 s replay, >3 s gap split, blocked exit vs pass-through, two truck visits + uncertainty note, empty & multi-object frames, re-import idempotency, missing telemetry, combined search, no results, malformed/prewritten-alert 422 rejection, AI-unavailable fallback).
+- **Milestone 3 (verified 2026-12-22):**
+  - `npm run lint` — passed with 0 errors (fixed React 19 `react-hooks/set-state-in-effect` rule by placing async init inside `useEffect`).
+  - `npm run build` — succeeded (`vite v8.4.5`, 832 ms).
+  - Backend `ruff check .` + `pytest` — `8 passed, 1 warning in 13.01s`.
 
 ## 6. Results & Experiments
-- *Pending Milestones 2–6. Both required experiments will live in `docs/experiments.md`.*
+See [experiments.md](experiments.md) for the full measured tables (**simulated**, hand-labelled):
+- **Experiment 1 (per-frame vs. once-per-incident):** Naive per-frame alerting produced **78 alerts (75 duplicates)** on 3 incidents; stateful `RuleEngine` produced **3 alerts (0 missed, 0 false, 0 duplicates)**.
+- **Experiment 2 (60 s vs. 90 s loitering threshold):** Policy trade-off—`60 s` caught `3/3` suspicious visits and flagged `1/3` normal (`70 s`), while `90 s` kept all `3/3` normal visits quiet but missed the `85 s` midnight incident.
 
 ## 7. AI Usage
 Tracked in [AI_LOG.md](AI_LOG.md).
