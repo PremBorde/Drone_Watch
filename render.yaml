@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: dronewatch-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATABASE_PATH
+        value: /app/data/dronewatch.db
+      - key: LOITERING_THRESHOLD_SECONDS
+        value: "60"
+      - key: BLOCKED_EXIT_THRESHOLD_SECONDS
+        value: "30"
+      - key: PRESENCE_GAP_SECONDS
+        value: "3"
+      - key: GEMINI_API_KEY
+        sync: false
