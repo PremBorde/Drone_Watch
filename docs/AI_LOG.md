@@ -84,3 +84,14 @@ This log records only what actually happened during development: prompts, output
   - Visual before/after inspection confirmed `visdrone-yolov8s@960, conf=0.25` dramatically improved all 4 outdoor aerial clips (`highway`: `0→7`, `traffic`: `0→88`, `bicycle`: `2→27` removing a rooftop AC false positive, `parking_lot`: `10→130`), while `coco-yolo11n` remained better on indoor close-up `warehouse` (VisDrone missed both overhead workers and falsely boxed a shelving rack).
   - Default `bytetrack.yaml` outperformed our stricter `bytetrack_aerial.yaml` (`match_thresh: 0.75`) on track continuity (`avg_len` `6.48f` vs `4.17f` on `bicycle`; `11.18f` vs `9.19f` on `parking_lot`).
   - Regenerated all 5 prerecorded JSONs (`5 FPS`, `imgsz=960`, `conf=0.25`, top 50 dets/frame) and annotated preview MP4s. Human GT Precision/Recall/F1/IoU remain uncomputed until `annotate.html` export is completed.
+
+## Entry 10 — Atomic SQLite Batch-Ingestion Speedup (WAL Disabled)
+- **Date (IST):** 2026-12-22
+- **User Prompt:** Implement minimal single-transaction batch ingestion (keeping WAL disabled), verify rollback, duplicate prevention, chronological order, exact counts, unchanged alerts, benchmark startup vs ingestion separately, and verify live Render deployment.
+- **AI Output:** Added `insert_frames_and_observations_batch()` in `backend/app/storage/db.py` (one connection + one atomic transaction with parameterized `INSERT OR IGNORE`, WAL disabled), updated `ingest_scenario()` in `backend/app/ingestion/pipeline.py`, and added 4 regression tests in `backend/tests/test_batch_ingest.py`.
+- **Verification:**
+  - `ruff check .` → `All checks passed!`
+  - `pytest` → **`21 passed in 4.61s`** (down from **`150.65s`** — **32.7× faster**).
+  - `journal_mode=delete`, `wal_shm_files=[]`.
+  - Full cold startup seed (4 simulated + 5 prerecorded clips): **`0.547s`**.
+  - Pure per-scenario ingest: `clip-traffic` (2,999 obs) `0.149s`, `clip-parking-lot` (3,000 obs) `0.107s`, `clip-bicycle` `0.022s`, `clip-highway` `0.023s`, `clip-warehouse` `0.022s`, `sim-midnight-loitering` `0.020s`, `sim-blocked-exit` `0.017s`, `sim-blue-f150-twice` `0.014s`, `sim-mixed-patrol` `0.013s`.

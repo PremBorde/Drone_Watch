@@ -274,6 +274,55 @@ class Database:
             )
             return cursor.rowcount > 0
 
+    def insert_frames_and_observations_batch(
+        self,
+        frame_rows: list[tuple[Any, ...]],
+        observation_rows: list[tuple[Any, ...]],
+    ) -> tuple[int, int, int]:
+        """Insert all frames and observations atomically in ONE SQLite transaction (WAL disabled).
+
+        Uses parameterized INSERT OR IGNORE statements so duplicate prevention and
+        per-row insertion counts remain exact. Any exception rolls back the entire batch.
+        Returns (frames_inserted, frames_skipped_duplicate, observations_inserted).
+        """
+        frames_inserted = 0
+        frames_skipped = 0
+        observations_inserted = 0
+
+        with self.connect() as conn:
+            for row in frame_rows:
+                cursor = conn.execute(
+                    """
+                    INSERT OR IGNORE INTO frames (
+                        scenario_id, frame_id, timestamp, timestamp_epoch, camera_id,
+                        location, telemetry_json, description, observation_count, source
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    row,
+                )
+                if cursor.rowcount > 0:
+                    frames_inserted += 1
+                else:
+                    frames_skipped += 1
+
+            for row in observation_rows:
+                cursor = conn.execute(
+                    """
+                    INSERT OR IGNORE INTO observations (
+                        scenario_id, frame_id, timestamp, timestamp_epoch,
+                        object_type, zone, track_id, color, model, stationary,
+                        confidence, notes, label_source, display_label
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    row,
+                )
+                if cursor.rowcount > 0:
+                    observations_inserted += 1
+
+        return (frames_inserted, frames_skipped, observations_inserted)
+
     def save_events_and_alerts(
         self,
         events: list[TrackedEvent],

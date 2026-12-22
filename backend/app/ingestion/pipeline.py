@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -45,52 +46,55 @@ def ingest_scenario(
         created_at=now_iso,
     )
 
-    frames_inserted = 0
-    frames_skipped_duplicate = 0
-    observations_inserted = 0
+    frame_rows: list[tuple[Any, ...]] = []
+    observation_rows: list[tuple[Any, ...]] = []
 
     for frame in ordered_frames:
         normalized = [normalize_observation(obs) for obs in frame.observations]
         description = describe_frame(frame, normalized)
         tel_dict = frame.telemetry.model_dump(exclude_none=True) if frame.telemetry else None
         local_ts = frame.timestamp.astimezone(tz)
+        local_ts_iso = local_ts.isoformat()
+        ts_epoch = frame.timestamp.timestamp()
 
-        inserted = db.insert_frame_if_new(
-            scenario_id=scenario.scenario_id,
-            frame_id=frame.frame_id,
-            timestamp=local_ts.isoformat(),
-            timestamp_epoch=frame.timestamp.timestamp(),
-            camera_id=frame.camera_id,
-            location=frame.location,
-            telemetry=tel_dict,
-            description=description,
-            observation_count=len(normalized),
-            source=scenario.source,
+        frame_rows.append(
+            (
+                scenario.scenario_id,
+                frame.frame_id,
+                local_ts_iso,
+                ts_epoch,
+                frame.camera_id,
+                frame.location,
+                json.dumps(tel_dict) if tel_dict is not None else None,
+                description,
+                len(normalized),
+                scenario.source,
+            )
         )
-        if inserted:
-            frames_inserted += 1
-        else:
-            frames_skipped_duplicate += 1
 
         for obs in normalized:
-            obs_ins = db.insert_observation_if_new(
-                scenario_id=scenario.scenario_id,
-                frame_id=frame.frame_id,
-                timestamp=local_ts.isoformat(),
-                timestamp_epoch=frame.timestamp.timestamp(),
-                object_type=obs.object_type,
-                zone=obs.zone,
-                track_id=obs.track_id,
-                color=obs.color,
-                model=obs.model,
-                stationary=obs.stationary,
-                confidence=obs.confidence,
-                notes=obs.notes,
-                label_source=obs.label_source,
-                display_label=obs.display_label,
+            observation_rows.append(
+                (
+                    scenario.scenario_id,
+                    frame.frame_id,
+                    local_ts_iso,
+                    ts_epoch,
+                    obs.object_type,
+                    obs.zone,
+                    obs.track_id or "",
+                    obs.color or "",
+                    obs.model or "",
+                    1 if obs.stationary else 0,
+                    obs.confidence,
+                    obs.notes,
+                    obs.label_source,
+                    obs.display_label,
+                )
             )
-            if obs_ins:
-                observations_inserted += 1
+
+    frames_inserted, frames_skipped_duplicate, observations_inserted = (
+        db.insert_frames_and_observations_batch(frame_rows, observation_rows)
+    )
 
     # Rebuild events & alerts deterministically from the ordered stored frames
     replay_result = replay_stored_frames(
