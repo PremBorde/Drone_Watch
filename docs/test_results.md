@@ -9,7 +9,7 @@ All results below were **actually executed** on `2026-12-22`. Nothing is fabrica
 | Check | Command | Result |
 | --- | --- | --- |
 | Backend lint | `backend\.venv\Scripts\ruff.exe check backend` | **PASS** — `All checks passed!` |
-| Backend tests | `backend\.venv\Scripts\pytest.exe backend -v` | **PASS** — **`24 passed in 26.69s`** |
+| Backend tests | `backend\.venv\Scripts\pytest.exe backend -v` | **PASS** — **`26 passed in 17.03s`** |
 | Frontend lint | `npm --prefix frontend run lint` | **PASS** — 0 errors, 0 warnings |
 | Frontend build | `npm --prefix frontend run build` | **PASS** — `vite v8.4.5`, `3.39s` (`dist/assets/index-BdcRIugS.js 461.25 kB`) |
 
@@ -18,7 +18,7 @@ All results below were **actually executed** on `2026-12-22`. Nothing is fabrica
 - **Health (1):** `GET /api/health` returns `ok`, timezone `Asia/Kolkata`.
 - **Core rules & scenarios (7):** Loitering boundaries (`59s / 60s / 61s`), midnight IST case (`85s` dwell, alert at `mid-060`, `0` alerts at `90s`), gap `> 3s` session split, blocked emergency exit stationary vs pass-through, two blue Ford F150 visits with context notes, idempotent re-import, combined search / empty frames / missing telemetry / malformed & prewritten-alert `422` rejection / AI-unavailable fallback.
 - **M4 CV helpers & pagination (5):** COCO mapping & stationary displacement, prerecorded payload validation preserving empty frames, count-based P/R/F1 evaluator math, IoU bbox evaluator math, `/api/frames` pagination (`total_frames`, `offset`, `limit`, `source`) + `bbox_norm` persistence.
-- **M5 AI Analyst (7):** Read-only SQLite tools, LangGraph tool-calling loop with frame ID citation extraction, `extract_user_facing_text()` regression (string + structured content blocks), structured Gemini response test, AI-unavailable fallback & `429` rate limit, **bounded multi-turn history marked untrusted + `422` over 8 turns**, **ingest `429` rate limit & accurate `/api/health` `data_mode`**.
+- **M5 AI Analyst (9):** Read-only SQLite tools (`search_events`, `get_evidence`, `summarize_scenario`, `get_security_rules`), LangGraph tool-calling loop with frame ID citation extraction, `extract_user_facing_text()` regression (string + structured content blocks), structured Gemini response test, AI-unavailable fallback & `429` rate limit, **bounded multi-turn history marked untrusted + `422` over 8 turns**, **ingest `429` rate limit & accurate `/api/health` `data_mode`**, **`get_security_rules` live RuleEngine grounding (all 6 questions offline)**, and **system-prompt zero-alert / unsupported-rule guardrails**.
 
 ---
 

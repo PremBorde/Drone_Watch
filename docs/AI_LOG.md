@@ -136,3 +136,10 @@ This log records only what actually happened during development: prompts, output
   - `frontend/src/components/AnalystPanel.jsx`: resets chat messages and input on `selectedScenario` change and sends up to the last 8 prior `{role, content}` turns to `/api/agent/ask`.
   - `backend/tests/test_milestone5.py`: added `test_contextual_history_is_bounded_and_marked_untrusted` and `test_ingest_rate_limit_and_health_data_mode`.
 - **GT frame alignment verified:** All 15/15 JPEGs in `backend/data/gt_frames/` match exact `frame_id`s and timestamps in `backend/data/prerecorded/*.json` (`960×540` landscape; `960×1706` portrait for `traffic`; full-resolution `bbox` differs from resized JPEGs, so `bbox_norm` `[0..1]` must be used for evaluation). No human GT JSON exists yet, so no P/R/F1/IoU metrics are fabricated.
+
+## Entry 15 — AI Analyst Rule-Grounding Fix (2026-12-22)
+- **Issue found:** Asking which security rules exist on `clip-warehouse` caused the analyst to equate `alerts_count == 0` with "no security rules exist", and an earlier reply referenced unimplemented rules (*unauthorized intrusion*, *restricted zone breach*).
+- **Fix:**
+  - `backend/app/rules/engine.py`: added `get_implemented_security_rules()` deriving live definitions, thresholds, `VEHICLE_TYPES`, and `EMERGENCY_EXIT_ZONES` directly from the rule engine module constants (single source of truth).
+  - `backend/app/agent/analyst.py`: added 4th read-only tool `get_security_rules(scenario_id=None)` computing per-scenario applicability from indexed SQLite events, and updated `SYSTEM_PROMPT` to distinguish implemented rules, scenario applicability, triggered alerts, and unsupported rules — forbidding `alerts_count == 0` from being interpreted as zero rules or safe activity.
+  - `backend/tests/test_milestone5.py`: added offline regression tests covering all 6 grounding questions (zero Gemini API calls consumed).

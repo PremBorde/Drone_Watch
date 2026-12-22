@@ -52,7 +52,12 @@ def test_read_only_tools_return_real_sqlite_data(tmp_path: Path) -> None:
     with TestClient(app) as client:
         assert client.get("/api/health").status_code == 200
         tools = {t.name: t for t in build_read_only_tools(app.state.db)}
-        assert set(tools.keys()) == {"search_events", "get_evidence", "summarize_scenario"}
+        assert set(tools.keys()) == {
+            "search_events",
+            "get_evidence",
+            "summarize_scenario",
+            "get_security_rules",
+        }
 
         ev_res = tools["search_events"].invoke(
             {"scenario_id": "sim-blue-f150-twice", "object_type": "truck"}
@@ -279,3 +284,102 @@ def test_ingest_rate_limit_and_health_data_mode(tmp_path: Path) -> None:
         assert r2.status_code == 200
         r3 = client.post("/api/scenarios/ingest", json=valid_payload)
         assert r3.status_code == 429
+
+
+def test_get_security_rules_grounding_and_zero_alert_scenarios(tmp_path: Path) -> None:
+    """Regression: get_security_rules exposes live RuleEngine rules, thresholds & applicability."""
+    app = create_app(db_path=tmp_path / "rules_grounding.db", seed=True)
+    with TestClient(app):
+        tools = {t.name: t for t in build_read_only_tools(app.state.db)}
+        rules_tool = tools["get_security_rules"]
+
+        # Q1, Q2, Q4: Implemented rules, thresholds, and unsupported rules note
+        all_rules = rules_tool.invoke({})
+        names = [r["rule_name"] for r in all_rules["implemented_rules"]]
+        assert names == ["loitering", "blocked_emergency_exit"]
+        by_name = {r["rule_name"]: r for r in all_rules["implemented_rules"]}
+        assert by_name["loitering"]["threshold_seconds"] == 60
+        assert by_name["blocked_emergency_exit"]["threshold_seconds"] == 30
+        assert all_rules["session_tracking"]["presence_gap_seconds"] == 3
+        assert "unauthorized intrusion" in all_rules["scope_note"].lower()
+        assert "not implemented" in all_rules["scope_note"].lower()
+
+        # Q3: clip-warehouse has 0 alerts, but rules STILL exist and loitering applies to 'person'
+        wh = rules_tool.invoke({"scenario_id": "clip-warehouse"})
+        assert wh["triggered_alerts_count"] == 0
+        assert len(wh["implemented_rules"]) == 2
+        wh_app = {a["rule_name"]: a for a in wh["scenario_applicability"]}
+        assert wh_app["loitering"]["applicable_to_scenario"] is True
+        assert wh_app["blocked_emergency_exit"]["applicable_to_scenario"] is False
+
+        # Verify actual warehouse person bt-1 dwell is below 60s threshold
+        wh_events = tools["search_events"].invoke(
+            {"scenario_id": "clip-warehouse", "object_type": "person"}
+        )
+        bt1_events = [e for e in wh_events["events"] if e.get("track_id") == "bt-1"]
+        assert bt1_events, "Expected bt-1 person event(s) in clip-warehouse"
+        assert all(e["observed_dwell_seconds"] < 60 for e in bt1_events)
+
+        # Q5: midnight loitering applicability + alert at mid-060
+        mid = rules_tool.invoke({"scenario_id": "sim-midnight-loitering"})
+        assert mid["triggered_alerts_count"] == 1
+        mid_app = {a["rule_name"]: a for a in mid["scenario_applicability"]}
+        assert mid_app["loitering"]["applicable_to_scenario"] is True
+        assert mid_app["blocked_emergency_exit"]["applicable_to_scenario"] is False
+
+        # Q6: blocked emergency exit applicability + alert at exit-block-030
+        ex = rules_tool.invoke({"scenario_id": "sim-blocked-exit"})
+        assert ex["triggered_alerts_count"] == 1
+        ex_app = {a["rule_name"]: a for a in ex["scenario_applicability"]}
+        assert ex_app["blocked_emergency_exit"]["applicable_to_scenario"] is True
+
+
+def test_analyst_prompt_contains_zero_alert_and_unsupported_rule_guardrails(tmp_path: Path) -> None:
+    """System prompt explicitly forbids equating zero alerts with zero rules or safe activity."""
+    captured: list[str] = []
+
+    class _RuleCapturingLLM:
+        def __init__(self) -> None:
+            self.step = 0
+
+        def bind_tools(self, _tools):
+            return self
+
+        def invoke(self, messages):
+            captured.extend(str(m.content) for m in messages)
+            self.step += 1
+            if self.step == 1:
+                return AIMessage(
+                    content="",
+                    tool_calls=[
+                        {
+                            "id": "call_rules",
+                            "name": "get_security_rules",
+                            "args": {"scenario_id": "clip-warehouse"},
+                        }
+                    ],
+                )
+            return AIMessage(
+                content=(
+                    "Two deterministic rules are implemented (`loitering` >= 60s and "
+                    "`blocked_emergency_exit` >= 30s). Zero alerts in clip-warehouse does NOT "
+                    "mean zero rules exist or that activity is safe."
+                )
+            )
+
+    app = create_app(db_path=tmp_path / "prompt_guard.db", seed=True)
+    with TestClient(app):
+        res = ask_analyst(
+            db=app.state.db,
+            question="What security rules are currently implemented?",
+            scenario_id="clip-warehouse",
+            api_key="fake-key",
+            model_name="gemini-2.5-flash",
+            llm_override=_RuleCapturingLLM(),
+        )
+        assert res["ai_used"] is True
+        assert "get_security_rules" in res["tools_called"]
+        joined = "\n".join(captured)
+        assert "get_security_rules" in joined
+        assert "alerts_count == 0" in joined
+        assert "NOT implemented" in joined

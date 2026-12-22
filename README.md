@@ -52,7 +52,7 @@ A docked drone patrols a fixed property daily, indexes telemetry and video frame
 | **Threshold replay (differentiator)** | Adjust loitering, blocked-exit, and presence-gap thresholds and replay the exact same stored frames to compare baseline vs. experimental alerts. |
 | **Combined evidence search** | Parameterized SQL search by free text, object class, zone, scenario, source, and IST start/end timestamps with real pagination (`total_frames`, `offset`, `limit`). |
 | **Real-clip CV pipeline (local)** | Preprocessed 5 real clips via OpenCV + YOLO + ByteTrack (`backend/data/prerecorded/*.json`), keeping heavy CV libraries and raw videos out of Docker/Render. |
-| **Read-only AI Analyst** | LangGraph + Gemini (`gemini-2.5-flash`) agent with 3 read-only tools (`search_events`, `get_evidence`, `summarize_scenario`), **bounded multi-turn follow-up context** (last 8 turns / 1,000 chars each, marked untrusted, reset on scenario switch), clickable frame citations, rate limiting (`429`), and deterministic fallback when no API key is configured. |
+| **Read-only AI Analyst** | LangGraph + Gemini (`gemini-2.5-flash`) agent with **4 read-only tools** (`search_events`, `get_evidence`, `summarize_scenario`, `get_security_rules`), **bounded multi-turn follow-up context** (last 8 turns / 1,000 chars each, marked untrusted, reset on scenario switch), clickable frame citations, rate limiting (`429`), and deterministic fallback when no API key is configured. |
 
 ---
 
@@ -92,7 +92,7 @@ Telemetry + Frame Observations (simulated JSON or local YOLO + ByteTrack JSON)
         │       ▼
         │    [React + Vite + Tailwind CSS Command Center]
         │
-        └──▶ [agent]  Optional read-only LangGraph + Gemini analyst (3 tools, cites frame IDs)
+        └──▶ [agent]  Optional read-only LangGraph + Gemini analyst (4 tools, cites frame IDs & live rules)
 ```
 
 See [docs/spec_and_architecture.md](docs/spec_and_architecture.md) for the short feature spec and design rationale.

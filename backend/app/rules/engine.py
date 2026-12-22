@@ -15,6 +15,63 @@ VEHICLE_TYPES = frozenset({"truck", "car", "van", "motorcycle"})
 EMERGENCY_EXIT_ZONES = frozenset({"emergency_exit", "fire_exit", "emergency_lane"})
 
 
+def get_implemented_security_rules(
+    loitering_threshold_seconds: int = 60,
+    blocked_exit_threshold_seconds: int = 30,
+    presence_gap_seconds: int = 3,
+) -> dict[str, object]:
+    """Return authoritative definitions of the deterministic rules implemented by RuleEngine.
+
+    Derived directly from module constants and active threshold settings so the AI Analyst
+    always reports the real rule engine behavior without maintaining a separate copy.
+    """
+    return {
+        "rule_engine_source": "app.rules.engine.RuleEngine",
+        "session_tracking": {
+            "presence_gap_seconds": presence_gap_seconds,
+            "behavior": (
+                f"Continuous presence is split into a new visit event when the gap between "
+                f"consecutive observations exceeds {presence_gap_seconds}s."
+            ),
+        },
+        "implemented_rules": [
+            {
+                "rule_name": "loitering",
+                "severity": "high",
+                "object_types": ["person"],
+                "zones": "any_zone",
+                "threshold_seconds": loitering_threshold_seconds,
+                "comparison": "observed_dwell_seconds >= threshold_seconds (inclusive)",
+                "deduplication": "once_per_visit_event",
+                "description": (
+                    f"Triggers when a person remains continuously present in a zone for "
+                    f">= {loitering_threshold_seconds}s (once per visit event)."
+                ),
+            },
+            {
+                "rule_name": "blocked_emergency_exit",
+                "severity": "critical",
+                "object_types": sorted(VEHICLE_TYPES),
+                "zones": sorted(EMERGENCY_EXIT_ZONES),
+                "threshold_seconds": blocked_exit_threshold_seconds,
+                "comparison": "stationary_seconds >= threshold_seconds (inclusive)",
+                "deduplication": "once_per_visit_event",
+                "description": (
+                    f"Triggers when a vehicle ({', '.join(sorted(VEHICLE_TYPES))}) remains "
+                    f"stationary inside a marked emergency exit zone "
+                    f"({', '.join(sorted(EMERGENCY_EXIT_ZONES))}) for "
+                    f">= {blocked_exit_threshold_seconds}s. Passing through does not alert."
+                ),
+            },
+        ],
+        "scope_note": (
+            "Only the rules listed in implemented_rules exist in this prototype. "
+            "Other rules (such as unauthorized intrusion, restricted-zone breach, license-plate "
+            "recognition, or weapon detection) are NOT implemented."
+        ),
+    }
+
+
 @dataclass(frozen=True)
 class AlertRecord:
     """Alert generated deterministically when a rule threshold is satisfied."""
