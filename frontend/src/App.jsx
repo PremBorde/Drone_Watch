@@ -29,6 +29,7 @@ function formatIst(iso) {
 
 function sourceBadgeStyle(source) {
   if (source === 'simulated') return 'border-amber-700/70 bg-amber-950/60 text-amber-300'
+  if (source === 'prerecorded') return 'border-emerald-700/70 bg-emerald-950/60 text-emerald-300'
   if (source === 'reviewer_input') return 'border-sky-700/70 bg-sky-950/60 text-sky-300'
   return 'border-slate-700 bg-slate-800 text-slate-300'
 }

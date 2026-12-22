@@ -47,6 +47,7 @@ See [spec_and_architecture.md](spec_and_architecture.md) for the short feature s
   - Built local-only OpenCV + YOLO + ByteTrack extractor (`backend/scripts/extract_clip_detections.py`), separate `backend/requirements-cv.txt` (to stay inside Render's 512 MB RAM limit), hand-labelled precision/recall evaluator (`backend/scripts/evaluate_detections.py`), startup auto-loader for `backend/data/prerecorded/*.json`, and `docs/milestone4_clip_guide.md`.
   - `ruff check .` — All checks passed; `pytest` — **`16 passed in 26.43s`**.
   - *Honest note:* No real clip is bundled yet, so no precision/recall numbers are claimed until you run the script on a clip and hand-label the CSV.
+  - **Executed on 5 real clips (`Videos/`, 2026-12-22):** See [milestone4_results.md](milestone4_results.md) for measured inspection, camera-motion, confidence (`0.25 vs 0.50`), sampling-rate (`1 vs 5 fps`), and tracking (`ByteTrack on vs off`) results. Key finding: COCO-pretrained `yolo11n.pt` gave `0` detections on top-down nadir clips (`highway.mp4`, `traffic.mp4`), highlighting aerial domain gap and `1 fps` ByteTrack drop on moving cameras. Preprocessed JSONs (`~67 KB` total) auto-load on Render while raw videos (`~233 MB`) and model weights remain excluded from Git and Docker. Human GT annotation for exact Precision/Recall/F1/IoU remains pending.
 
 ## 6. Results & Experiments
 See [experiments.md](experiments.md) for the full measured tables (**simulated**, hand-labelled):

@@ -1,0 +1,1454 @@
+{
+  "scenario_id": "clip-parking-lot",
+  "name": "Real Clip \u2014 Parking Lot",
+  "description": "Prerecorded real clip (parking_lot.mp4, camera=moving) processed locally with OpenCV + yolo11n.pt + ByteTrack at 1.0 fps, conf=0.35. Every sampled frame is indexed.",
+  "source": "prerecorded",
+  "timezone": "Asia/Kolkata",
+  "frames": [
+    {
+      "frame_id": "clip-parking-lot-0000",
+      "timestamp": "2026-12-22T12:00:00+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 0.0,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-1",
+          "stationary": true,
+          "confidence": 0.728,
+          "bbox": [
+            1618.8,
+            1510.9,
+            1947.8,
+            1654.4
+          ],
+          "bbox_norm": [
+            0.4216,
+            0.6995,
+            0.5072,
+            0.7659
+          ],
+          "notes": "YOLO(car) conf=0.73; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-2",
+          "stationary": true,
+          "confidence": 0.644,
+          "bbox": [
+            1976.3,
+            1460.7,
+            2245.0,
+            1639.4
+          ],
+          "bbox_norm": [
+            0.5147,
+            0.6762,
+            0.5846,
+            0.759
+          ],
+          "notes": "YOLO(car) conf=0.64; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-3",
+          "stationary": true,
+          "confidence": 0.641,
+          "bbox": [
+            2083.1,
+            1769.8,
+            2358.7,
+            1975.5
+          ],
+          "bbox_norm": [
+            0.5425,
+            0.8194,
+            0.6142,
+            0.9146
+          ],
+          "notes": "YOLO(car) conf=0.64; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-4",
+          "stationary": true,
+          "confidence": 0.541,
+          "bbox": [
+            2608.4,
+            1404.7,
+            2830.0,
+            1582.9
+          ],
+          "bbox_norm": [
+            0.6793,
+            0.6503,
+            0.737,
+            0.7328
+          ],
+          "notes": "YOLO(car) conf=0.54; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.533,
+          "bbox": [
+            822.5,
+            1898.6,
+            1183.4,
+            2159.9
+          ],
+          "bbox_norm": [
+            0.2142,
+            0.879,
+            0.3082,
+            0.9999
+          ],
+          "notes": "YOLO(car) conf=0.53; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-6",
+          "stationary": true,
+          "confidence": 0.494,
+          "bbox": [
+            2908.9,
+            1539.7,
+            3170.0,
+            1733.8
+          ],
+          "bbox_norm": [
+            0.7575,
+            0.7128,
+            0.8255,
+            0.8027
+          ],
+          "notes": "YOLO(car) conf=0.49; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.431,
+          "bbox": [
+            350.5,
+            1725.4,
+            684.6,
+            1973.4
+          ],
+          "bbox_norm": [
+            0.0913,
+            0.7988,
+            0.1783,
+            0.9136
+          ],
+          "notes": "YOLO(car) conf=0.43; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.365,
+          "bbox": [
+            1970.4,
+            1607.5,
+            2156.5,
+            1847.1
+          ],
+          "bbox_norm": [
+            0.5131,
+            0.7442,
+            0.5616,
+            0.8552
+          ],
+          "notes": "YOLO(car) conf=0.37; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-9",
+          "stationary": true,
+          "confidence": 0.363,
+          "bbox": [
+            3674.3,
+            1238.6,
+            3838.0,
+            1387.7
+          ],
+          "bbox_norm": [
+            0.9569,
+            0.5734,
+            0.9995,
+            0.6424
+          ],
+          "notes": "YOLO(car) conf=0.36; cam_motion=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0001",
+      "timestamp": "2026-12-22T12:00:01+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 1.0,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-1",
+          "stationary": true,
+          "confidence": 0.681,
+          "bbox": [
+            1612.4,
+            1527.5,
+            1939.6,
+            1670.1
+          ],
+          "bbox_norm": [
+            0.4199,
+            0.7072,
+            0.5051,
+            0.7732
+          ],
+          "notes": "YOLO(car) conf=0.68; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-2",
+          "stationary": false,
+          "confidence": 0.52,
+          "bbox": [
+            2022.0,
+            1498.1,
+            2304.0,
+            1685.7
+          ],
+          "bbox_norm": [
+            0.5266,
+            0.6936,
+            0.6,
+            0.7804
+          ],
+          "notes": "YOLO(car) conf=0.52; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-3",
+          "stationary": true,
+          "confidence": 0.656,
+          "bbox": [
+            2073.8,
+            1783.6,
+            2357.8,
+            1995.5
+          ],
+          "bbox_norm": [
+            0.5401,
+            0.8257,
+            0.614,
+            0.9238
+          ],
+          "notes": "YOLO(car) conf=0.66; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.467,
+          "bbox": [
+            2606.1,
+            1409.7,
+            2827.5,
+            1587.7
+          ],
+          "bbox_norm": [
+            0.6787,
+            0.6527,
+            0.7363,
+            0.7351
+          ],
+          "notes": "YOLO(car) conf=0.47; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.576,
+          "bbox": [
+            2890.8,
+            1529.7,
+            3179.8,
+            1745.1
+          ],
+          "bbox_norm": [
+            0.7528,
+            0.7082,
+            0.8281,
+            0.8079
+          ],
+          "notes": "YOLO(car) conf=0.58; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.574,
+          "bbox": [
+            315.2,
+            1729.7,
+            672.1,
+            1994.8
+          ],
+          "bbox_norm": [
+            0.0821,
+            0.8008,
+            0.175,
+            0.9235
+          ],
+          "notes": "YOLO(car) conf=0.57; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.382,
+          "bbox": [
+            1964.3,
+            1633.3,
+            2145.8,
+            1866.7
+          ],
+          "bbox_norm": [
+            0.5115,
+            0.7561,
+            0.5588,
+            0.8642
+          ],
+          "notes": "YOLO(car) conf=0.38; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-9",
+          "stationary": true,
+          "confidence": 0.521,
+          "bbox": [
+            3673.2,
+            1247.9,
+            3827.1,
+            1387.6
+          ],
+          "bbox_norm": [
+            0.9566,
+            0.5777,
+            0.9966,
+            0.6424
+          ],
+          "notes": "YOLO(car) conf=0.52; cam_motion=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0002",
+      "timestamp": "2026-12-22T12:00:02+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 2.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-parking-lot-0003",
+      "timestamp": "2026-12-22T12:00:03+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 3.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-19",
+          "stationary": true,
+          "confidence": 0.588,
+          "bbox": [
+            2153.1,
+            1864.6,
+            2486.7,
+            2146.8
+          ],
+          "bbox_norm": [
+            0.5607,
+            0.8632,
+            0.6476,
+            0.9939
+          ],
+          "notes": "YOLO(car) conf=0.59; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.771,
+          "bbox": [
+            1893.2,
+            1735.1,
+            2040.3,
+            1912.2
+          ],
+          "bbox_norm": [
+            0.493,
+            0.8033,
+            0.5313,
+            0.8853
+          ],
+          "notes": "YOLO(car) conf=0.77; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0004",
+      "timestamp": "2026-12-22T12:00:04+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 4.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-31",
+          "stationary": true,
+          "confidence": 0.409,
+          "bbox": [
+            2043.7,
+            1291.4,
+            2278.3,
+            1474.9
+          ],
+          "bbox_norm": [
+            0.5322,
+            0.5979,
+            0.5933,
+            0.6828
+          ],
+          "notes": "YOLO(car) conf=0.41; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.672,
+          "bbox": [
+            1967.9,
+            1832.2,
+            2252.5,
+            2040.2
+          ],
+          "bbox_norm": [
+            0.5125,
+            0.8482,
+            0.5866,
+            0.9446
+          ],
+          "notes": "YOLO(car) conf=0.67; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.361,
+          "bbox": [
+            2871.9,
+            1505.1,
+            3175.9,
+            1735.9
+          ],
+          "bbox_norm": [
+            0.7479,
+            0.6968,
+            0.827,
+            0.8037
+          ],
+          "notes": "YOLO(car) conf=0.36; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0005",
+      "timestamp": "2026-12-22T12:00:05+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 5.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-33",
+          "stationary": true,
+          "confidence": 0.666,
+          "bbox": [
+            2725.3,
+            1919.4,
+            3054.6,
+            2155.5
+          ],
+          "bbox_norm": [
+            0.7097,
+            0.8886,
+            0.7955,
+            0.9979
+          ],
+          "notes": "YOLO(car) conf=0.67; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.469,
+          "bbox": [
+            1863.8,
+            1817.5,
+            2216.9,
+            2079.8
+          ],
+          "bbox_norm": [
+            0.4854,
+            0.8414,
+            0.5773,
+            0.9629
+          ],
+          "notes": "YOLO(car) conf=0.47; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-19",
+          "stationary": false,
+          "confidence": 0.742,
+          "bbox": [
+            2245.0,
+            1870.4,
+            2577.3,
+            2149.8
+          ],
+          "bbox_norm": [
+            0.5846,
+            0.8659,
+            0.6712,
+            0.9953
+          ],
+          "notes": "YOLO(car) conf=0.74; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0006",
+      "timestamp": "2026-12-22T12:00:06.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 6.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "van",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-19",
+          "stationary": false,
+          "confidence": 0.634,
+          "bbox": [
+            2226.0,
+            1777.4,
+            2614.9,
+            2111.0
+          ],
+          "bbox_norm": [
+            0.5797,
+            0.8229,
+            0.681,
+            0.9773
+          ],
+          "notes": "YOLO(bus) conf=0.63; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0007",
+      "timestamp": "2026-12-22T12:00:07.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 7.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-53",
+          "stationary": true,
+          "confidence": 0.768,
+          "bbox": [
+            3440.2,
+            1636.8,
+            3832.9,
+            1933.5
+          ],
+          "bbox_norm": [
+            0.8959,
+            0.7578,
+            0.9982,
+            0.8951
+          ],
+          "notes": "YOLO(car) conf=0.77; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.427,
+          "bbox": [
+            1783.3,
+            1760.9,
+            2247.0,
+            2119.9
+          ],
+          "bbox_norm": [
+            0.4644,
+            0.8153,
+            0.5852,
+            0.9814
+          ],
+          "notes": "YOLO(bus) conf=0.43; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0008",
+      "timestamp": "2026-12-22T12:00:08.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 8.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.537,
+          "bbox": [
+            1781.0,
+            1822.8,
+            2196.5,
+            2149.4
+          ],
+          "bbox_norm": [
+            0.4638,
+            0.8439,
+            0.572,
+            0.9951
+          ],
+          "notes": "YOLO(car) conf=0.54; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-19",
+          "stationary": false,
+          "confidence": 0.579,
+          "bbox": [
+            2268.5,
+            1716.3,
+            2622.9,
+            2023.2
+          ],
+          "bbox_norm": [
+            0.5907,
+            0.7946,
+            0.6831,
+            0.9367
+          ],
+          "notes": "YOLO(car) conf=0.58; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0009",
+      "timestamp": "2026-12-22T12:00:09.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 9.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-85",
+          "stationary": true,
+          "confidence": 0.682,
+          "bbox": [
+            2432.9,
+            1593.3,
+            2777.5,
+            1920.2
+          ],
+          "bbox_norm": [
+            0.6336,
+            0.7376,
+            0.7233,
+            0.889
+          ],
+          "notes": "YOLO(car) conf=0.68; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-87",
+          "stationary": true,
+          "confidence": 0.452,
+          "bbox": [
+            1658.8,
+            1002.3,
+            1895.8,
+            1258.5
+          ],
+          "bbox_norm": [
+            0.432,
+            0.464,
+            0.4937,
+            0.5826
+          ],
+          "notes": "YOLO(car) conf=0.45; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-19",
+          "stationary": false,
+          "confidence": 0.582,
+          "bbox": [
+            2259.9,
+            1737.3,
+            2683.2,
+            2103.7
+          ],
+          "bbox_norm": [
+            0.5885,
+            0.8043,
+            0.6987,
+            0.9739
+          ],
+          "notes": "YOLO(car) conf=0.58; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.708,
+          "bbox": [
+            327.5,
+            1729.5,
+            854.2,
+            2129.8
+          ],
+          "bbox_norm": [
+            0.0853,
+            0.8007,
+            0.2224,
+            0.986
+          ],
+          "notes": "YOLO(car) conf=0.71; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0010",
+      "timestamp": "2026-12-22T12:00:10.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 10.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-85",
+          "stationary": false,
+          "confidence": 0.604,
+          "bbox": [
+            2535.5,
+            1586.3,
+            2850.0,
+            1882.2
+          ],
+          "bbox_norm": [
+            0.6603,
+            0.7344,
+            0.7422,
+            0.8714
+          ],
+          "notes": "YOLO(car) conf=0.60; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-87",
+          "stationary": false,
+          "confidence": 0.722,
+          "bbox": [
+            1690.0,
+            1039.1,
+            1922.0,
+            1287.3
+          ],
+          "bbox_norm": [
+            0.4401,
+            0.4811,
+            0.5005,
+            0.596
+          ],
+          "notes": "YOLO(car) conf=0.72; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-102",
+          "stationary": true,
+          "confidence": 0.566,
+          "bbox": [
+            705.6,
+            1609.5,
+            991.4,
+            1944.2
+          ],
+          "bbox_norm": [
+            0.1837,
+            0.7451,
+            0.2582,
+            0.9001
+          ],
+          "notes": "YOLO(car) conf=0.57; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.521,
+          "bbox": [
+            398.3,
+            1793.0,
+            866.3,
+            2147.7
+          ],
+          "bbox_norm": [
+            0.1037,
+            0.8301,
+            0.2256,
+            0.9943
+          ],
+          "notes": "YOLO(car) conf=0.52; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0011",
+      "timestamp": "2026-12-22T12:00:11.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 11.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-parking-lot-0012",
+      "timestamp": "2026-12-22T12:00:12.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 12.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-parking-lot-0013",
+      "timestamp": "2026-12-22T12:00:13.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 13.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-parking-lot-0014",
+      "timestamp": "2026-12-22T12:00:14.010000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 14.01,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-167",
+          "stationary": true,
+          "confidence": 0.703,
+          "bbox": [
+            1999.9,
+            1810.7,
+            2413.4,
+            2148.8
+          ],
+          "bbox_norm": [
+            0.5208,
+            0.8383,
+            0.6285,
+            0.9948
+          ],
+          "notes": "YOLO(car) conf=0.70; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-169",
+          "stationary": true,
+          "confidence": 0.66,
+          "bbox": [
+            1808.8,
+            1668.5,
+            2259.9,
+            2001.6
+          ],
+          "bbox_norm": [
+            0.471,
+            0.7725,
+            0.5885,
+            0.9266
+          ],
+          "notes": "YOLO(car) conf=0.66; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-181",
+          "stationary": true,
+          "confidence": 0.496,
+          "bbox": [
+            3542.7,
+            465.0,
+            3798.7,
+            653.3
+          ],
+          "bbox_norm": [
+            0.9226,
+            0.2153,
+            0.9892,
+            0.3024
+          ],
+          "notes": "YOLO(car) conf=0.50; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.424,
+          "bbox": [
+            1447.8,
+            1461.0,
+            2042.5,
+            1737.0
+          ],
+          "bbox_norm": [
+            0.377,
+            0.6764,
+            0.5319,
+            0.8042
+          ],
+          "notes": "YOLO(car) conf=0.42; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.55,
+          "bbox": [
+            2809.1,
+            1333.3,
+            3170.4,
+            1614.3
+          ],
+          "bbox_norm": [
+            0.7315,
+            0.6173,
+            0.8256,
+            0.7474
+          ],
+          "notes": "YOLO(car) conf=0.55; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-53",
+          "stationary": false,
+          "confidence": 0.666,
+          "bbox": [
+            3431.1,
+            1692.9,
+            3840.0,
+            2016.1
+          ],
+          "bbox_norm": [
+            0.8935,
+            0.7837,
+            1.0,
+            0.9334
+          ],
+          "notes": "YOLO(car) conf=0.67; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0015",
+      "timestamp": "2026-12-22T12:00:15.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 15.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-167",
+          "stationary": false,
+          "confidence": 0.462,
+          "bbox": [
+            2078.0,
+            1847.2,
+            2455.1,
+            2156.1
+          ],
+          "bbox_norm": [
+            0.5412,
+            0.8552,
+            0.6394,
+            0.9982
+          ],
+          "notes": "YOLO(car) conf=0.46; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-202",
+          "stationary": true,
+          "confidence": 0.573,
+          "bbox": [
+            2675.6,
+            1227.4,
+            2946.8,
+            1495.5
+          ],
+          "bbox_norm": [
+            0.6968,
+            0.5682,
+            0.7674,
+            0.6924
+          ],
+          "notes": "YOLO(car) conf=0.57; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-102",
+          "stationary": false,
+          "confidence": 0.678,
+          "bbox": [
+            624.4,
+            1599.4,
+            940.2,
+            1966.7
+          ],
+          "bbox_norm": [
+            0.1626,
+            0.7405,
+            0.2448,
+            0.9105
+          ],
+          "notes": "YOLO(car) conf=0.68; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0016",
+      "timestamp": "2026-12-22T12:00:16.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 16.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-31",
+          "stationary": false,
+          "confidence": 0.688,
+          "bbox": [
+            2014.4,
+            1160.3,
+            2350.5,
+            1432.9
+          ],
+          "bbox_norm": [
+            0.5246,
+            0.5372,
+            0.6121,
+            0.6634
+          ],
+          "notes": "YOLO(car) conf=0.69; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0017",
+      "timestamp": "2026-12-22T12:00:17.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 17.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "van",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-202",
+          "stationary": false,
+          "confidence": 0.438,
+          "bbox": [
+            2748.6,
+            1232.2,
+            3026.3,
+            1508.9
+          ],
+          "bbox_norm": [
+            0.7158,
+            0.5705,
+            0.7881,
+            0.6986
+          ],
+          "notes": "YOLO(bus) conf=0.44; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0018",
+      "timestamp": "2026-12-22T12:00:18.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 18.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-263",
+          "stationary": true,
+          "confidence": 0.608,
+          "bbox": [
+            3330.0,
+            1254.9,
+            3573.5,
+            1522.3
+          ],
+          "bbox_norm": [
+            0.8672,
+            0.581,
+            0.9306,
+            0.7047
+          ],
+          "notes": "YOLO(car) conf=0.61; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-2",
+          "stationary": false,
+          "confidence": 0.644,
+          "bbox": [
+            2223.0,
+            1531.4,
+            2623.5,
+            1808.4
+          ],
+          "bbox_norm": [
+            0.5789,
+            0.709,
+            0.6832,
+            0.8372
+          ],
+          "notes": "YOLO(car) conf=0.64; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.537,
+          "bbox": [
+            2548.8,
+            1414.1,
+            2903.7,
+            1727.3
+          ],
+          "bbox_norm": [
+            0.6638,
+            0.6547,
+            0.7562,
+            0.7997
+          ],
+          "notes": "YOLO(car) conf=0.54; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0019",
+      "timestamp": "2026-12-22T12:00:19.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 19.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-19",
+          "stationary": false,
+          "confidence": 0.809,
+          "bbox": [
+            2491.2,
+            1815.8,
+            2812.4,
+            2091.7
+          ],
+          "bbox_norm": [
+            0.6487,
+            0.8406,
+            0.7324,
+            0.9684
+          ],
+          "notes": "YOLO(car) conf=0.81; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-167",
+          "stationary": false,
+          "confidence": 0.43,
+          "bbox": [
+            2228.1,
+            1852.3,
+            2583.2,
+            2148.4
+          ],
+          "bbox_norm": [
+            0.5802,
+            0.8575,
+            0.6727,
+            0.9946
+          ],
+          "notes": "YOLO(car) conf=0.43; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0020",
+      "timestamp": "2026-12-22T12:00:20.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 20.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-parking-lot-0021",
+      "timestamp": "2026-12-22T12:00:21.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 21.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.517,
+          "bbox": [
+            683.1,
+            1960.0,
+            969.5,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.1779,
+            0.9074,
+            0.2525,
+            1.0
+          ],
+          "notes": "YOLO(car) conf=0.52; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-167",
+          "stationary": false,
+          "confidence": 0.41,
+          "bbox": [
+            2299.7,
+            1933.7,
+            2575.8,
+            2158.7
+          ],
+          "bbox_norm": [
+            0.5989,
+            0.8952,
+            0.6708,
+            0.9994
+          ],
+          "notes": "YOLO(car) conf=0.41; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-parking-lot-0022",
+      "timestamp": "2026-12-22T12:00:22.020000+05:30",
+      "camera_id": "clip-parking_lot",
+      "location": "clip_parking_lot",
+      "video_offset_s": 22.02,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_parking_lot",
+          "track_id": "bt-102",
+          "stationary": false,
+          "confidence": 0.493,
+          "bbox": [
+            628.6,
+            1647.3,
+            856.1,
+            1900.7
+          ],
+          "bbox_norm": [
+            0.1637,
+            0.7626,
+            0.2229,
+            0.88
+          ],
+          "notes": "YOLO(car) conf=0.49; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    }
+  ]
+}

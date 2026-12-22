@@ -186,8 +186,23 @@ def test_ai_unavailable_fallback_and_rate_limit(tmp_path: Path, monkeypatch) -> 
             assert rl_res.status_code == 429
 
             # Deterministic search still works even when AI is unavailable & rate-limited
-            search_res = client.get("/api/search", params={"object_type": "truck"})
+            search_res = client.get(
+                "/api/search",
+                params={"scenario_id": "sim-blue-f150-twice", "object_type": "truck"},
+            )
             assert search_res.status_code == 200
             assert search_res.json()["events_count"] == 2
+
+            # Verify all 5 real prerecorded clips auto-loaded alongside simulated scenarios
+            sc_res = client.get("/api/scenarios").json()
+            ids = {s["scenario_id"] for s in sc_res["scenarios"]}
+            for clip_id in (
+                "clip-bicycle",
+                "clip-highway",
+                "clip-parking-lot",
+                "clip-traffic",
+                "clip-warehouse",
+            ):
+                assert clip_id in ids
     finally:
         get_settings.cache_clear()

@@ -1,0 +1,406 @@
+{
+  "scenario_id": "clip-warehouse",
+  "name": "Real Clip \u2014 Warehouse",
+  "description": "Prerecorded real clip (warehouse.mp4, camera=moving) processed locally with OpenCV + yolo11n.pt + ByteTrack at 1.0 fps, conf=0.35. Every sampled frame is indexed.",
+  "source": "prerecorded",
+  "timezone": "Asia/Kolkata",
+  "frames": [
+    {
+      "frame_id": "clip-warehouse-0000",
+      "timestamp": "2026-12-22T12:00:00+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 0.0,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-1",
+          "stationary": true,
+          "confidence": 0.85,
+          "bbox": [
+            2481.1,
+            621.8,
+            2836.5,
+            1335.8
+          ],
+          "bbox_norm": [
+            0.6461,
+            0.2878,
+            0.7387,
+            0.6184
+          ],
+          "notes": "YOLO(person) conf=0.85; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-2",
+          "stationary": true,
+          "confidence": 0.772,
+          "bbox": [
+            1797.3,
+            501.2,
+            2149.1,
+            1175.5
+          ],
+          "bbox_norm": [
+            0.468,
+            0.232,
+            0.5597,
+            0.5442
+          ],
+          "notes": "YOLO(person) conf=0.77; cam_motion=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "truck",
+          "zone": "clip_warehouse",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.462,
+          "bbox": [
+            0.0,
+            12.5,
+            1685.2,
+            1828.6
+          ],
+          "bbox_norm": [
+            0.0,
+            0.0058,
+            0.4389,
+            0.8466
+          ],
+          "notes": "YOLO(truck) conf=0.46; cam_motion=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-warehouse-0001",
+      "timestamp": "2026-12-22T12:00:01+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 1.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.719,
+          "bbox": [
+            2570.7,
+            950.1,
+            2862.1,
+            1529.2
+          ],
+          "bbox_norm": [
+            0.6694,
+            0.4399,
+            0.7453,
+            0.708
+          ],
+          "notes": "YOLO(person) conf=0.72; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-warehouse-0002",
+      "timestamp": "2026-12-22T12:00:02+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 2.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0003",
+      "timestamp": "2026-12-22T12:00:03+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 3.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-13",
+          "stationary": true,
+          "confidence": 0.624,
+          "bbox": [
+            3501.8,
+            1590.4,
+            3840.0,
+            2150.4
+          ],
+          "bbox_norm": [
+            0.9119,
+            0.7363,
+            1.0,
+            0.9955
+          ],
+          "notes": "YOLO(person) conf=0.62; cam_motion=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "truck",
+          "zone": "clip_warehouse",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.584,
+          "bbox": [
+            351.9,
+            1.4,
+            1581.1,
+            1294.5
+          ],
+          "bbox_norm": [
+            0.0916,
+            0.0007,
+            0.4117,
+            0.5993
+          ],
+          "notes": "YOLO(truck) conf=0.58; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-warehouse-0004",
+      "timestamp": "2026-12-22T12:00:04+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 4.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0005",
+      "timestamp": "2026-12-22T12:00:05+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 5.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0006",
+      "timestamp": "2026-12-22T12:00:06+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 6.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "truck",
+          "zone": "clip_warehouse",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.438,
+          "bbox": [
+            555.6,
+            6.3,
+            1640.4,
+            1067.3
+          ],
+          "bbox_norm": [
+            0.1447,
+            0.0029,
+            0.4272,
+            0.4941
+          ],
+          "notes": "YOLO(truck) conf=0.44; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-warehouse-0007",
+      "timestamp": "2026-12-22T12:00:07+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 7.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0008",
+      "timestamp": "2026-12-22T12:00:08+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 8.0,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0009",
+      "timestamp": "2026-12-22T12:00:09+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 9.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0010",
+      "timestamp": "2026-12-22T12:00:10+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 10.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0011",
+      "timestamp": "2026-12-22T12:00:11+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 11.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0012",
+      "timestamp": "2026-12-22T12:00:12+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 12.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0013",
+      "timestamp": "2026-12-22T12:00:13+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 13.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.543,
+          "bbox": [
+            2776.2,
+            1637.8,
+            3061.1,
+            2159.9
+          ],
+          "bbox_norm": [
+            0.723,
+            0.7583,
+            0.7972,
+            1.0
+          ],
+          "notes": "YOLO(person) conf=0.54; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-warehouse-0014",
+      "timestamp": "2026-12-22T12:00:14+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 14.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0015",
+      "timestamp": "2026-12-22T12:00:15+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 15.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-35",
+          "stationary": true,
+          "confidence": 0.57,
+          "bbox": [
+            1959.3,
+            1368.8,
+            2408.5,
+            1915.0
+          ],
+          "bbox_norm": [
+            0.5102,
+            0.6337,
+            0.6272,
+            0.8866
+          ],
+          "notes": "YOLO(person) conf=0.57; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-warehouse-0016",
+      "timestamp": "2026-12-22T12:00:16+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 16.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-warehouse-0017",
+      "timestamp": "2026-12-22T12:00:17+05:30",
+      "camera_id": "clip-warehouse",
+      "location": "clip_warehouse",
+      "video_offset_s": 17.0,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "person",
+          "zone": "clip_warehouse",
+          "track_id": "bt-35",
+          "stationary": true,
+          "confidence": 0.766,
+          "bbox": [
+            2017.9,
+            1383.8,
+            2463.4,
+            1923.9
+          ],
+          "bbox_norm": [
+            0.5255,
+            0.6406,
+            0.6415,
+            0.8907
+          ],
+          "notes": "YOLO(person) conf=0.77; cam_motion=moving",
+          "label_source": "detector"
+        }
+      ]
+    }
+  ]
+}

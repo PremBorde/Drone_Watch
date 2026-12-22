@@ -7,7 +7,12 @@ from pathlib import Path
 from app.ingestion.pipeline import ingest_scenario
 from app.ingestion.schemas import ScenarioInput
 from app.storage.db import Database
-from scripts.evaluate_detections import compute_precision_recall, render_markdown_report
+from scripts.evaluate_detections import (
+    compute_iou,
+    compute_iou_precision_recall,
+    compute_precision_recall,
+    render_markdown_report,
+)
 from scripts.extract_clip_detections import (
     build_scenario_payload,
     is_stationary,
@@ -115,3 +120,53 @@ def test_precision_recall_evaluator_math() -> None:
     assert result["per_class"]["person"]["recall"] == 0.5
     md = render_markdown_report(result)
     assert "0.6667" in md
+
+
+def test_iou_bounding_box_evaluator_math() -> None:
+    """Verify IoU calculation and greedy bbox matching (skipping unlabelled frames)."""
+    assert compute_iou([0, 0, 10, 10], [0, 0, 10, 10]) == 1.0
+    assert compute_iou([0, 0, 10, 10], [20, 20, 30, 30]) == 0.0
+    assert round(compute_iou([0, 0, 10, 10], [5, 0, 15, 10]), 4) == 0.3333
+
+    detections = {
+        "scenario_id": "clip-iou",
+        "frames": [
+            {
+                "frame_id": "f0",
+                "observations": [
+                    {"object_type": "person", "bbox": [0, 0, 100, 100], "confidence": 0.9},
+                    {"object_type": "person", "bbox": [200, 200, 250, 250], "confidence": 0.6},
+                ],
+            },
+            {
+                "frame_id": "f1",
+                "observations": [
+                    {"object_type": "car", "bbox": [10, 10, 50, 50], "confidence": 0.8}
+                ],
+            },
+        ],
+    }
+    gt = {
+        "scenario_id": "clip-iou",
+        "frames": [
+            {
+                "frame_id": "f0",
+                "boxes": [{"object_type": "person", "bbox": [5, 0, 105, 100]}],  # matches 1st
+            },
+            {
+                "frame_id": "f1",
+                "boxes": None,  # unlabelled -> skipped
+            },
+        ],
+    }
+    res = compute_iou_precision_recall(detections, gt, iou_threshold=0.5)
+    assert res["labelled_frames"] == 1
+    assert res["skipped_unlabelled_frames"] == 1
+    assert res["overall"]["tp"] == 1
+    assert res["overall"]["fp"] == 1
+    assert res["overall"]["fn"] == 0
+    assert res["overall"]["precision"] == 0.5
+    assert res["overall"]["recall"] == 1.0
+    assert res["overall"]["mean_iou"] > 0.9
+    md = render_markdown_report(res)
+    assert "Mean IoU" in md

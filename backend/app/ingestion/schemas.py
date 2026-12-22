@@ -40,6 +40,8 @@ class ObservationInput(BaseModel):
     model: str | None = Field(default=None, max_length=64)
     stationary: bool = True
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    bbox_norm: list[float] | None = Field(default=None, min_length=4, max_length=4)
     notes: str | None = Field(default=None, max_length=240)
     label_source: Literal["simulated", "detector", "manual"] = "simulated"
 
@@ -53,6 +55,8 @@ class FrameInput(BaseModel):
     timestamp: datetime
     camera_id: str = Field(default="drone-01", min_length=1, max_length=64)
     location: str = Field(default="property_perimeter", min_length=1, max_length=64)
+    video_offset_s: float | None = Field(default=None, ge=0.0)
+    camera_motion: Literal["static", "moving", "unknown"] | None = None
     telemetry: Telemetry | None = None
     observations: list[ObservationInput] = Field(default_factory=list, max_length=50)
 

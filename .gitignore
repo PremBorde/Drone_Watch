@@ -26,6 +26,21 @@ frontend/.eslintcache
 *.db-wal
 *.db-shm
 
+# Raw videos, heavy model weights, and local CV artifacts
+Videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.pt
+*.pth
+*.onnx
+*.engine
+backend/data/gt_frames/
+backend/data/cv_artifacts/
+backend/data/annotated_previews/
+
 # OS / IDE
 .DS_Store
 Thumbs.db

@@ -205,10 +205,11 @@ def test_api_search_empty_missing_telemetry_malformed_and_no_ai(
         missing_tel = next(f for f in frames["frames"] if f["frame_id"] == "mix-003")
         assert "Telemetry missing" in missing_tel["description"]
 
-        # Combined search (truck + time window) works without AI
+        # Combined search (truck + time window + scenario) works without AI
         search_res = client.get(
             "/api/search",
             params={
+                "scenario_id": "sim-blue-f150-twice",
                 "object_type": "truck",
                 "start_time": "2026-12-22T09:00:00+05:30",
                 "end_time": "2026-12-22T18:00:00+05:30",

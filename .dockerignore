@@ -10,3 +10,17 @@ data
 *.db
 .env
 docs
+Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.pt
+*.pth
+*.onnx
+*.engine
+backend/data/gt_frames
+backend/data/cv_artifacts
+backend/data/annotated_previews
+backend/requirements-cv.txt
