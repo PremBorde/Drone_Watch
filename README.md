@@ -1,4 +1,6 @@
 # DroneWatch AI
+<img width="1917" height="991" alt="image" src="https://github.com/user-attachments/assets/97eef62c-95b1-4f24-bb85-870355fde7b7" />
+
 
 **Drone Security Analyst Agent** — a modular, explainable security monitoring and evidence investigation platform built for the **FlytBase** assignment.
 
