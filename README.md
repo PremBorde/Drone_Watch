@@ -1,6 +1,35 @@
 # DroneWatch AI
-<img width="1917" height="991" alt="image" src="https://github.com/user-attachments/assets/97eef62c-95b1-4f24-bb85-870355fde7b7" />
 
+<p align="center">
+  <img width="1917" height="991" alt="DroneWatch AI Command Center" src="https://github.com/user-attachments/assets/97eef62c-95b1-4f24-bb85-870355fde7b7" />
+</p>
+
+<h3 align="center">Drone Security Analyst Agent with Deterministic Alerting, Real-Clip CV Indexing &amp; Read-Only AI Analyst</h3>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/FastAPI-0.168+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/LangGraph-Read--Only%20Agent-F59E0B?style=for-the-badge&logo=langchain&logoColor=white" alt="LangGraph" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" />
+  <br />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Database-SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/LLM-Google%20Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
+  <br />
+  <img src="https://img.shields.io/badge/CV-OpenCV%20%2B%20YOLO%20%2B%20ByteTrack-1B4D3E?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV YOLO ByteTrack" />
+  <img src="https://img.shields.io/badge/Deploy-Docker%20%26%20Render-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker and Render" />
+</p>
+
+<p align="center">
+  <a href="https://drone-watch-t61j.onrender.com/"><strong>Live Demo</strong></a> ·
+  <a href="docs/spec_and_architecture.md"><strong>Architecture</strong></a> ·
+  <a href="docs/experiments.md"><strong>Experiments</strong></a> ·
+  <a href="docs/milestone4_1_results.md"><strong>CV Results</strong></a> ·
+  <a href="docs/AI_LOG.md"><strong>AI Log</strong></a>
+</p>
+
+---
 
 **Drone Security Analyst Agent** — a modular, explainable security monitoring and evidence investigation platform built for the **FlytBase** assignment.
 
