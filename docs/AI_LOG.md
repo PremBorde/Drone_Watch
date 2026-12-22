@@ -53,3 +53,10 @@ This log records only what actually happened during development: prompts, output
   - `npm run build` → `vite v8.4.5` built `dist/` in 198 ms.
   - `ruff check .` → `All checks passed!` (after wrapping 2 lines > 100 chars).
   - `pytest` → `11 passed in 8.73s` (including tool reads, mocked LangGraph loop + `frame_id` citation extraction, missing-key fallback, `429` rate limit, and deterministic search still working).
+
+## Entry 6 — Live Bug Fix (Gemini Structured Content Blocks & Markdown Overflow)
+- **Date (IST):** 2026-12-22
+- **User Prompt:** Shared live screenshot showing raw `str(AIMessage.content)` list repr leaking `extras.signature` and overflowing horizontally; requested clean text-only extraction, preserving internal SDK metadata, safe Markdown rendering, overflow prevention, regression tests, and live verification.
+- **Root Cause:** `langchain-google-genai` v4.6.1 + `gemini-2.5-flash` returns `AIMessage.content` as a `list` of dict blocks (`{'type': 'text', 'text': '...', 'extras': {'signature': '...'}}`), not a plain string. The mock test only returned a string and missed this.
+- **AI Output:** Added non-mutating `extract_user_facing_text()` in `backend/app/agent/analyst.py` (keeps only text blocks, drops `extras`/`signature`/`thinking` without mutating SDK messages), added `SafeMarkdown` + overflow protection (`min-w-0 overflow-hidden break-words`) in `frontend/src/components/AnalystPanel.jsx`, and added 2 regression tests in `backend/tests/test_milestone5.py`.
+- **Verification:** `npm run lint` (0 errors), `npm run build` (`vite v8.4.5`, 241 ms), `ruff check .` (`All checks passed!`), `pytest` (`13 passed in 10.54s`).

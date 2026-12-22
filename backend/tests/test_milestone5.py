@@ -7,7 +7,12 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 
-from app.agent.analyst import SlidingWindowRateLimiter, ask_analyst, build_read_only_tools
+from app.agent.analyst import (
+    SlidingWindowRateLimiter,
+    ask_analyst,
+    build_read_only_tools,
+    extract_user_facing_text,
+)
 from app.main import create_app
 
 
@@ -83,6 +88,74 @@ def test_langgraph_agent_loop_calls_tool_and_cites_frame_id(tmp_path: Path) -> N
         assert res["ai_used"] is True
         assert "search_events" in res["tools_called"]
         assert "mid-060" in res["cited_frame_ids"]
+
+
+def test_extract_user_facing_text_regression_string_and_structured() -> None:
+    """Regression test: handle both plain strings and structured Gemini content block lists."""
+    # Plain string
+    assert extract_user_facing_text("  Hello world.  ") == "Hello world."
+
+    # Structured Gemini 2.5 content blocks with extras.signature and thinking block
+    structured_msg = AIMessage(
+        content=[
+            {"type": "thinking", "thinking": "Internal reasoning trace..."},
+            {
+                "type": "text",
+                "text": "Yes, the simulated blue Ford F150 entered twice, not",
+            },
+            {
+                "type": "text",
+                "text": " verified plates.\n\n- First: `f150-v1-000`\n- Second: `f150-v2-003`",
+                "extras": {"signature": "EqQBCqEBAVjVB3s0M4bgK9zNNSIGSECRET"},
+            },
+        ]
+    )
+    extracted = extract_user_facing_text(structured_msg.content)
+    assert "not verified plates." in extracted
+    assert "\n\n- First: `f150-v1-000`" in extracted
+    assert "EqQBCqEBAVjVB3s0M4bgK9zNNSIGSECRET" not in extracted
+    assert "extras" not in extracted
+    assert "signature" not in extracted
+    assert "Internal reasoning trace" not in extracted
+    # Original SDK message metadata MUST remain intact for internal LangGraph/SDK use
+    assert structured_msg.content[2]["extras"]["signature"] == "EqQBCqEBAVjVB3s0M4bgK9zNNSIGSECRET"
+
+
+def test_ask_analyst_with_structured_gemini_blocks(tmp_path: Path) -> None:
+    """End-to-end ask_analyst strips signatures while preserving frame_id citations."""
+
+    class _StructuredFakeLLM:
+        def bind_tools(self, _tools):
+            return self
+
+        def invoke(self, _messages):
+            return AIMessage(
+                content=[
+                    {
+                        "type": "text",
+                        "text": "Two visits detected: `f150-v1-000` and `f150-v2-003`.",
+                        "extras": {"signature": "BASE64_SIGNATURE_MUST_NOT_LEAK"},
+                    }
+                ]
+            )
+
+    app = create_app(db_path=tmp_path / "structured.db", seed=True)
+    with TestClient(app):
+        res = ask_analyst(
+            db=app.state.db,
+            question="Did the truck enter twice?",
+            scenario_id="sim-blue-f150-twice",
+            api_key="fake-key",
+            model_name="gemini-2.5-flash",
+            llm_override=_StructuredFakeLLM(),
+        )
+        assert res["available"] is True
+        assert res["ai_used"] is True
+        assert "BASE64_SIGNATURE_MUST_NOT_LEAK" not in res["answer"]
+        assert "extras" not in res["answer"]
+        assert res["answer"] == "Two visits detected: `f150-v1-000` and `f150-v2-003`."
+        assert "f150-v1-000" in res["cited_frame_ids"]
+        assert "f150-v2-003" in res["cited_frame_ids"]
 
 
 def test_ai_unavailable_fallback_and_rate_limit(tmp_path: Path, monkeypatch) -> None:

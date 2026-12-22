@@ -189,6 +189,30 @@ def build_analyst_graph(db: Database, llm: Any) -> Any:
     return graph.compile()
 
 
+def extract_user_facing_text(content: Any) -> str:
+    """Extract only user-facing text from string or structured Gemini content blocks.
+
+    Never mutates the original SDK message so internal metadata (such as thought
+    signatures required across tool-calling turns) remains intact inside LangGraph.
+    """
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict):
+                block_type = block.get("type")
+                text_val = block.get("text")
+                if (block_type == "text" or block_type is None) and isinstance(text_val, str):
+                    parts.append(text_val)
+        return "".join(parts).strip()
+    return ""
+
+
 def _extract_cited_frame_ids(text: str, db: Database) -> list[str]:
     candidates = set(FRAME_ID_PATTERN.findall(text))
     if not candidates:
@@ -292,11 +316,9 @@ def ask_analyst(
             for tc in m.tool_calls
         ]
         final_msg = messages[-1]
-        answer_text = (
-            final_msg.content
-            if isinstance(final_msg.content, str)
-            else str(final_msg.content)
-        )
+        answer_text = extract_user_facing_text(final_msg.content)
+        if not answer_text:
+            answer_text = "No text response was returned by the analyst model."
         return {
             "available": True,
             "ai_used": True,

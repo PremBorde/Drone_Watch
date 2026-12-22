@@ -7,6 +7,76 @@ const SAMPLE_QUESTIONS = [
   'Was the emergency exit blocked or just passed through?',
 ]
 
+function renderInline(text, keyPrefix) {
+  // Safely render **bold** and `code` inline tokens without dangerouslySetInnerHTML
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return tokens.map((tok, i) => {
+    const key = `${keyPrefix}-${i}`
+    if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+      return (
+        <strong key={key} className="font-semibold text-white">
+          {tok.slice(2, -2)}
+        </strong>
+      )
+    }
+    if (tok.startsWith('`') && tok.endsWith('`') && tok.length > 2) {
+      return (
+        <code
+          key={key}
+          className="break-all rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-sky-300"
+        >
+          {tok.slice(1, -1)}
+        </code>
+      )
+    }
+    return tok
+  })
+}
+
+function SafeMarkdown({ text }) {
+  if (!text) return null
+  const lines = String(text).replace(/\r\n/g, '\n').split('\n')
+  const blocks = []
+  let listItems = []
+
+  const flushList = () => {
+    if (listItems.length > 0) {
+      blocks.push(
+        <ul key={`ul-${blocks.length}`} className="my-1.5 list-disc space-y-1 pl-5">
+          {listItems.map((item, idx) => (
+            <li key={idx} className="break-words">
+              {renderInline(item, `li-${blocks.length}-${idx}`)}
+            </li>
+          ))}
+        </ul>,
+      )
+      listItems = []
+    }
+  }
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i]
+    const trimmed = raw.trim()
+    if (!trimmed) {
+      flushList()
+      continue
+    }
+    if (/^[-*]\s+/.test(trimmed)) {
+      listItems.push(trimmed.replace(/^[-*]\s+/, ''))
+      continue
+    }
+    flushList()
+    blocks.push(
+      <p key={`p-${i}`} className="my-1.5 break-words leading-relaxed first:mt-0 last:mb-0">
+        {renderInline(trimmed, `p-${i}`)}
+      </p>,
+    )
+  }
+  flushList()
+
+  return <div className="min-w-0 max-w-full overflow-hidden break-words">{blocks}</div>
+}
+
 export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFrame }) {
   const [question, setQuestion] = useState('')
   const [asking, setAsking] = useState(false)
@@ -48,10 +118,10 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
   }
 
   return (
-    <section className="mt-5 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+    <section className="mt-5 min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-300">
               AI Security Analyst (Read-Only · LangGraph + Gemini)
             </h2>
@@ -81,7 +151,7 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
       </div>
 
       {summary && (
-        <div className="mt-3 rounded-lg border border-indigo-900/70 bg-slate-950/70 p-3 text-xs text-slate-200">
+        <div className="mt-3 min-w-0 overflow-hidden rounded-lg border border-indigo-900/70 bg-slate-950/70 p-3 text-xs text-slate-200">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
               {summary.ai_used ? 'Gemini Summary' : 'Deterministic Fallback Summary'}
@@ -101,7 +171,9 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
               </div>
             )}
           </div>
-          <p className="mt-1.5 leading-relaxed">{summary.summary}</p>
+          <div className="mt-1.5">
+            <SafeMarkdown text={summary.summary} />
+          </div>
         </div>
       )}
 
@@ -144,13 +216,13 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
       </div>
 
       {error && (
-        <div className="mt-3 rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-xs text-rose-200">
+        <div className="mt-3 rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-xs break-words text-rose-200">
           {error}
         </div>
       )}
 
       {answer && (
-        <div className="mt-3 rounded-lg border border-slate-700/80 bg-slate-950/70 p-3.5 text-xs text-slate-200">
+        <div className="mt-3 min-w-0 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-950/70 p-3.5 text-xs text-slate-200">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
             <span className={answer.ai_used ? 'text-indigo-300' : 'text-amber-300'}>
               {answer.ai_used
@@ -172,7 +244,9 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
               </div>
             )}
           </div>
-          <p className="mt-2 whitespace-pre-wrap leading-relaxed">{answer.answer}</p>
+          <div className="mt-2">
+            <SafeMarkdown text={answer.answer} />
+          </div>
         </div>
       )}
     </section>
