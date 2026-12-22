@@ -1,7 +1,7 @@
 {
   "scenario_id": "clip-bicycle",
-  "name": "Real Clip \u2014 Bicycle",
-  "description": "Prerecorded real clip (bicycle.mp4, camera=moving) processed locally with OpenCV + yolo11n.pt + ByteTrack at 1.0 fps, conf=0.35. Every sampled frame is indexed.",
+  "name": "Real Clip \u2014 Bicycle Road (M4.1)",
+  "description": "Prerecorded real clip (bicycle.mp4) processed locally with visdrone-yolov8s @ imgsz=960, conf=0.25, 5.0 fps, tuned ByteTrack (bytetrack_aerial.yaml). Top 50 dets/frame stored.",
   "source": "prerecorded",
   "timezone": "Asia/Kolkata",
   "frames": [
@@ -19,20 +19,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-1",
           "stationary": true,
-          "confidence": 0.718,
+          "confidence": 0.899,
           "bbox": [
-            837.6,
-            720.5,
-            1143.8,
-            908.6
+            741.9,
+            915.3,
+            944.1,
+            1124.6
           ],
           "bbox_norm": [
-            0.2181,
-            0.3336,
-            0.2979,
-            0.4207
+            0.1932,
+            0.4237,
+            0.2459,
+            0.5207
           ],
-          "notes": "YOLO(car) conf=0.72; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=static",
           "label_source": "detector"
         },
         {
@@ -40,20 +40,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-2",
           "stationary": true,
-          "confidence": 0.701,
+          "confidence": 0.89,
           "bbox": [
-            2375.4,
-            1671.1,
-            2703.6,
-            1835.0
+            3133.4,
+            1768.0,
+            3480.5,
+            1935.7
           ],
           "bbox_norm": [
-            0.6186,
-            0.7737,
-            0.7041,
-            0.8495
+            0.816,
+            0.8185,
+            0.9064,
+            0.8962
           ],
-          "notes": "YOLO(car) conf=0.70; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=static",
           "label_source": "detector"
         },
         {
@@ -61,20 +61,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-3",
           "stationary": true,
-          "confidence": 0.624,
+          "confidence": 0.888,
           "bbox": [
-            722.5,
-            907.0,
-            942.0,
-            1139.2
+            2376.7,
+            1677.0,
+            2707.8,
+            1845.9
           ],
           "bbox_norm": [
-            0.1882,
-            0.4199,
-            0.2453,
-            0.5274
+            0.6189,
+            0.7764,
+            0.7051,
+            0.8546
           ],
-          "notes": "YOLO(car) conf=0.62; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=static",
           "label_source": "detector"
         },
         {
@@ -82,20 +82,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-4",
           "stationary": true,
-          "confidence": 0.463,
+          "confidence": 0.872,
           "bbox": [
-            980.2,
-            537.7,
-            1292.4,
-            707.1
+            1145.9,
+            539.7,
+            1285.0,
+            693.1
           ],
           "bbox_norm": [
-            0.2553,
-            0.2489,
-            0.3366,
-            0.3274
+            0.2984,
+            0.2499,
+            0.3346,
+            0.3209
           ],
-          "notes": "YOLO(car) conf=0.46; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=static",
           "label_source": "detector"
         },
         {
@@ -103,20 +103,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-5",
           "stationary": true,
-          "confidence": 0.435,
+          "confidence": 0.851,
           "bbox": [
-            1139.0,
-            539.9,
-            1289.5,
-            696.9
+            1273.6,
+            367.5,
+            1395.7,
+            500.3
           ],
           "bbox_norm": [
-            0.2966,
-            0.2499,
-            0.3358,
-            0.3226
+            0.3317,
+            0.1701,
+            0.3635,
+            0.2316
           ],
-          "notes": "YOLO(car) conf=0.44; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=static",
           "label_source": "detector"
         },
         {
@@ -124,20 +124,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-6",
           "stationary": true,
-          "confidence": 0.429,
+          "confidence": 0.848,
           "bbox": [
-            3133.5,
-            1757.5,
-            3479.3,
-            1916.5
+            991.4,
+            719.1,
+            1151.1,
+            881.3
           ],
           "bbox_norm": [
-            0.816,
-            0.8137,
-            0.9061,
-            0.8873
+            0.2582,
+            0.3329,
+            0.2998,
+            0.408
           ],
-          "notes": "YOLO(car) conf=0.43; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=static",
           "label_source": "detector"
         },
         {
@@ -145,20 +145,20 @@
           "zone": "clip_bicycle",
           "track_id": "bt-7",
           "stationary": true,
-          "confidence": 0.403,
+          "confidence": 0.843,
           "bbox": [
-            1382.3,
-            152.6,
-            1567.6,
-            348.2
+            1407.1,
+            233.2,
+            1517.1,
+            344.2
           ],
           "bbox_norm": [
-            0.36,
-            0.0706,
-            0.4082,
-            0.1612
+            0.3664,
+            0.108,
+            0.3951,
+            0.1594
           ],
-          "notes": "YOLO(car) conf=0.40; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=static",
           "label_source": "detector"
         },
         {
@@ -166,171 +166,5545 @@
           "zone": "clip_bicycle",
           "track_id": "bt-8",
           "stationary": true,
-          "confidence": 0.357,
+          "confidence": 0.838,
           "bbox": [
-            1261.5,
-            377.3,
-            1395.5,
-            517.1
+            1477.6,
+            147.1,
+            1575.9,
+            244.8
           ],
           "bbox_norm": [
-            0.3285,
-            0.1747,
-            0.3634,
-            0.2394
+            0.3848,
+            0.0681,
+            0.4104,
+            0.1133
           ],
-          "notes": "YOLO(car) conf=0.36; cam_motion=static",
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-9",
+          "stationary": true,
+          "confidence": 0.823,
+          "bbox": [
+            3170.9,
+            19.3,
+            3301.6,
+            100.4
+          ],
+          "bbox_norm": [
+            0.8258,
+            0.0089,
+            0.8598,
+            0.0465
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.799,
+          "bbox": [
+            2345.8,
+            430.4,
+            2564.6,
+            582.7
+          ],
+          "bbox_norm": [
+            0.6109,
+            0.1992,
+            0.6679,
+            0.2698
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.80; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-11",
+          "stationary": true,
+          "confidence": 0.76,
+          "bbox": [
+            1565.6,
+            712.7,
+            1603.2,
+            801.6
+          ],
+          "bbox_norm": [
+            0.4077,
+            0.33,
+            0.4175,
+            0.3711
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.76; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-12",
+          "stationary": true,
+          "confidence": 0.733,
+          "bbox": [
+            1620.6,
+            711.1,
+            1657.5,
+            800.5
+          ],
+          "bbox_norm": [
+            0.422,
+            0.3292,
+            0.4316,
+            0.3706
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.73; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-13",
+          "stationary": true,
+          "confidence": 0.667,
+          "bbox": [
+            3786.2,
+            507.1,
+            3840.0,
+            618.7
+          ],
+          "bbox_norm": [
+            0.986,
+            0.2348,
+            1.0,
+            0.2864
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.67; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-14",
+          "stationary": true,
+          "confidence": 0.657,
+          "bbox": [
+            1825.6,
+            407.6,
+            1850.8,
+            477.3
+          ],
+          "bbox_norm": [
+            0.4754,
+            0.1887,
+            0.482,
+            0.221
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.66; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-15",
+          "stationary": true,
+          "confidence": 0.617,
+          "bbox": [
+            1751.3,
+            402.2,
+            1780.8,
+            472.7
+          ],
+          "bbox_norm": [
+            0.4561,
+            0.1862,
+            0.4637,
+            0.2188
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.62; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-16",
+          "stationary": true,
+          "confidence": 0.569,
+          "bbox": [
+            1821.1,
+            224.8,
+            1846.0,
+            294.6
+          ],
+          "bbox_norm": [
+            0.4742,
+            0.1041,
+            0.4807,
+            0.1364
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.57; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-17",
+          "stationary": true,
+          "confidence": 0.562,
+          "bbox": [
+            1948.9,
+            92.8,
+            1970.6,
+            149.4
+          ],
+          "bbox_norm": [
+            0.5075,
+            0.043,
+            0.5132,
+            0.0692
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.56; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-18",
+          "stationary": true,
+          "confidence": 0.546,
+          "bbox": [
+            1857.2,
+            196.6,
+            1886.4,
+            273.5
+          ],
+          "bbox_norm": [
+            0.4836,
+            0.091,
+            0.4913,
+            0.1266
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.55; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-19",
+          "stationary": true,
+          "confidence": 0.494,
+          "bbox": [
+            1903.4,
+            202.8,
+            1928.9,
+            269.8
+          ],
+          "bbox_norm": [
+            0.4957,
+            0.0939,
+            0.5023,
+            0.1249
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.49; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-20",
+          "stationary": true,
+          "confidence": 0.479,
+          "bbox": [
+            1141.6,
+            1326.7,
+            1202.1,
+            1435.0
+          ],
+          "bbox_norm": [
+            0.2973,
+            0.6142,
+            0.313,
+            0.6644
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.48; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-21",
+          "stationary": true,
+          "confidence": 0.441,
+          "bbox": [
+            1740.6,
+            504.2,
+            1768.9,
+            573.4
+          ],
+          "bbox_norm": [
+            0.4533,
+            0.2334,
+            0.4606,
+            0.2655
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.44; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-22",
+          "stationary": true,
+          "confidence": 0.438,
+          "bbox": [
+            1139.6,
+            1383.2,
+            1181.9,
+            1493.9
+          ],
+          "bbox_norm": [
+            0.2968,
+            0.6404,
+            0.3078,
+            0.6916
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.44; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "motorcycle",
+          "zone": "clip_bicycle",
+          "track_id": "bt-24",
+          "stationary": true,
+          "confidence": 0.429,
+          "bbox": [
+            1563.4,
+            1459.8,
+            1667.4,
+            1541.3
+          ],
+          "bbox_norm": [
+            0.4071,
+            0.6759,
+            0.4342,
+            0.7136
+          ],
+          "notes": "visdrone-yolov8s(motor) conf=0.43; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-25",
+          "stationary": true,
+          "confidence": 0.416,
+          "bbox": [
+            988.1,
+            0.0,
+            1078.4,
+            42.7
+          ],
+          "bbox_norm": [
+            0.2573,
+            0.0,
+            0.2808,
+            0.0197
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.42; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-26",
+          "stationary": true,
+          "confidence": 0.406,
+          "bbox": [
+            1597.1,
+            1422.3,
+            1641.2,
+            1514.1
+          ],
+          "bbox_norm": [
+            0.4159,
+            0.6585,
+            0.4274,
+            0.701
+          ],
+          "notes": "visdrone-yolov8s(people) conf=0.41; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "bicycle",
+          "zone": "clip_bicycle",
+          "track_id": "bt-27",
+          "stationary": true,
+          "confidence": 0.406,
+          "bbox": [
+            1423.9,
+            1086.7,
+            1458.4,
+            1166.5
+          ],
+          "bbox_norm": [
+            0.3708,
+            0.5031,
+            0.3798,
+            0.54
+          ],
+          "notes": "visdrone-yolov8s(bicycle) conf=0.41; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "bicycle",
+          "zone": "clip_bicycle",
+          "track_id": "bt-28",
+          "stationary": true,
+          "confidence": 0.389,
+          "bbox": [
+            1692.4,
+            623.7,
+            1723.3,
+            691.2
+          ],
+          "bbox_norm": [
+            0.4407,
+            0.2888,
+            0.4488,
+            0.32
+          ],
+          "notes": "visdrone-yolov8s(bicycle) conf=0.39; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-29",
+          "stationary": true,
+          "confidence": 0.381,
+          "bbox": [
+            1594.6,
+            0.0,
+            1693.7,
+            55.7
+          ],
+          "bbox_norm": [
+            0.4152,
+            0.0,
+            0.4411,
+            0.0258
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.38; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-30",
+          "stationary": true,
+          "confidence": 0.376,
+          "bbox": [
+            1000.1,
+            826.1,
+            1045.7,
+            908.9
+          ],
+          "bbox_norm": [
+            0.2604,
+            0.3824,
+            0.2723,
+            0.4208
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.38; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "truck",
+          "zone": "clip_bicycle",
+          "track_id": "bt-31",
+          "stationary": true,
+          "confidence": 0.372,
+          "bbox": [
+            1594.1,
+            0.0,
+            1694.0,
+            56.1
+          ],
+          "bbox_norm": [
+            0.4151,
+            0.0,
+            0.4411,
+            0.026
+          ],
+          "notes": "visdrone-yolov8s(truck) conf=0.37; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-32",
+          "stationary": true,
+          "confidence": 0.359,
+          "bbox": [
+            1696.7,
+            492.2,
+            1723.2,
+            554.2
+          ],
+          "bbox_norm": [
+            0.4418,
+            0.2278,
+            0.4488,
+            0.2566
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.36; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-33",
+          "stationary": true,
+          "confidence": 0.35,
+          "bbox": [
+            1163.3,
+            854.0,
+            1196.0,
+            923.0
+          ],
+          "bbox_norm": [
+            0.3029,
+            0.3954,
+            0.3115,
+            0.4273
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.35; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-34",
+          "stationary": true,
+          "confidence": 0.348,
+          "bbox": [
+            1693.7,
+            606.7,
+            1724.7,
+            674.7
+          ],
+          "bbox_norm": [
+            0.4411,
+            0.2809,
+            0.4492,
+            0.3124
+          ],
+          "notes": "visdrone-yolov8s(people) conf=0.35; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-35",
+          "stationary": true,
+          "confidence": 0.325,
+          "bbox": [
+            1422.4,
+            1072.7,
+            1460.6,
+            1157.2
+          ],
+          "bbox_norm": [
+            0.3704,
+            0.4966,
+            0.3804,
+            0.5357
+          ],
+          "notes": "visdrone-yolov8s(people) conf=0.33; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-36",
+          "stationary": true,
+          "confidence": 0.325,
+          "bbox": [
+            1692.9,
+            607.8,
+            1725.3,
+            684.7
+          ],
+          "bbox_norm": [
+            0.4409,
+            0.2814,
+            0.4493,
+            0.317
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.32; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-37",
+          "stationary": true,
+          "confidence": 0.316,
+          "bbox": [
+            771.4,
+            0.0,
+            900.5,
+            21.7
+          ],
+          "bbox_norm": [
+            0.2009,
+            0.0,
+            0.2345,
+            0.01
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.32; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "bicycle",
+          "zone": "clip_bicycle",
+          "track_id": "bt-38",
+          "stationary": true,
+          "confidence": 0.275,
+          "bbox": [
+            1496.0,
+            1082.0,
+            1533.7,
+            1169.7
+          ],
+          "bbox_norm": [
+            0.3896,
+            0.5009,
+            0.3994,
+            0.5415
+          ],
+          "notes": "visdrone-yolov8s(bicycle) conf=0.27; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-39",
+          "stationary": true,
+          "confidence": 0.272,
+          "bbox": [
+            1496.2,
+            1078.3,
+            1534.1,
+            1164.2
+          ],
+          "bbox_norm": [
+            0.3896,
+            0.4992,
+            0.3995,
+            0.539
+          ],
+          "notes": "visdrone-yolov8s(people) conf=0.27; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-40",
+          "stationary": true,
+          "confidence": 0.268,
+          "bbox": [
+            3629.7,
+            1754.6,
+            3678.0,
+            1830.5
+          ],
+          "bbox_norm": [
+            0.9452,
+            0.8123,
+            0.9578,
+            0.8474
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.27; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-41",
+          "stationary": true,
+          "confidence": 0.267,
+          "bbox": [
+            1495.9,
+            1079.4,
+            1533.8,
+            1168.4
+          ],
+          "bbox_norm": [
+            0.3896,
+            0.4997,
+            0.3994,
+            0.5409
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.27; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "bicycle",
+          "zone": "clip_bicycle",
+          "track_id": "bt-42",
+          "stationary": true,
+          "confidence": 0.265,
+          "bbox": [
+            1694.2,
+            504.5,
+            1723.1,
+            571.5
+          ],
+          "bbox_norm": [
+            0.4412,
+            0.2336,
+            0.4487,
+            0.2646
+          ],
+          "notes": "visdrone-yolov8s(bicycle) conf=0.26; cam=static",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-43",
+          "stationary": true,
+          "confidence": 0.254,
+          "bbox": [
+            2040.7,
+            0.0,
+            2064.5,
+            46.3
+          ],
+          "bbox_norm": [
+            0.5314,
+            0.0,
+            0.5376,
+            0.0214
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.25; cam=static",
           "label_source": "detector"
         }
       ]
     },
     {
       "frame_id": "clip-bicycle-0001",
-      "timestamp": "2026-12-22T12:00:01+05:30",
+      "timestamp": "2026-12-22T12:00:00.210000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 1.0,
+      "video_offset_s": 0.21,
       "camera_motion": "moving",
       "telemetry": null,
-      "observations": []
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": true,
+          "confidence": 0.895,
+          "bbox": [
+            722.6,
+            970.2,
+            928.9,
+            1183.8
+          ],
+          "bbox_norm": [
+            0.1882,
+            0.4492,
+            0.2419,
+            0.548
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-2",
+          "stationary": false,
+          "confidence": 0.895,
+          "bbox": [
+            3109.9,
+            1842.5,
+            3466.7,
+            2014.9
+          ],
+          "bbox_norm": [
+            0.8099,
+            0.853,
+            0.9028,
+            0.9328
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.892,
+          "bbox": [
+            2335.8,
+            1746.4,
+            2686.6,
+            1925.5
+          ],
+          "bbox_norm": [
+            0.6083,
+            0.8085,
+            0.6996,
+            0.8914
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": true,
+          "confidence": 0.865,
+          "bbox": [
+            1136.6,
+            587.1,
+            1276.7,
+            741.5
+          ],
+          "bbox_norm": [
+            0.296,
+            0.2718,
+            0.3325,
+            0.3433
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.859,
+          "bbox": [
+            1264.7,
+            408.5,
+            1389.6,
+            544.3
+          ],
+          "bbox_norm": [
+            0.3293,
+            0.1891,
+            0.3619,
+            0.252
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": true,
+          "confidence": 0.858,
+          "bbox": [
+            976.1,
+            769.3,
+            1140.4,
+            936.1
+          ],
+          "bbox_norm": [
+            0.2542,
+            0.3561,
+            0.297,
+            0.4334
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.829,
+          "bbox": [
+            1399.9,
+            275.1,
+            1511.5,
+            387.8
+          ],
+          "bbox_norm": [
+            0.3646,
+            0.1274,
+            0.3936,
+            0.1795
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.821,
+          "bbox": [
+            1471.6,
+            186.9,
+            1573.7,
+            288.5
+          ],
+          "bbox_norm": [
+            0.3832,
+            0.0865,
+            0.4098,
+            0.1336
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.797,
+          "bbox": [
+            2340.3,
+            474.2,
+            2570.9,
+            634.9
+          ],
+          "bbox_norm": [
+            0.6094,
+            0.2195,
+            0.6695,
+            0.2939
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.80; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-12",
+          "stationary": false,
+          "confidence": 0.684,
+          "bbox": [
+            1624.5,
+            737.7,
+            1661.7,
+            827.6
+          ],
+          "bbox_norm": [
+            0.423,
+            0.3415,
+            0.4327,
+            0.3832
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.68; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-22",
+          "stationary": false,
+          "confidence": 0.645,
+          "bbox": [
+            1133.1,
+            1400.3,
+            1175.3,
+            1509.8
+          ],
+          "bbox_norm": [
+            0.2951,
+            0.6483,
+            0.3061,
+            0.699
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.64; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-31",
+          "stationary": false,
+          "confidence": 0.608,
+          "bbox": [
+            1549.9,
+            0.1,
+            1724.2,
+            98.9
+          ],
+          "bbox_norm": [
+            0.4036,
+            0.0001,
+            0.449,
+            0.0458
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.61; cam=moving",
+          "label_source": "detector"
+        }
+      ]
     },
     {
       "frame_id": "clip-bicycle-0002",
-      "timestamp": "2026-12-22T12:00:02+05:30",
+      "timestamp": "2026-12-22T12:00:00.420000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 2.0,
+      "video_offset_s": 0.42,
       "camera_motion": "moving",
       "telemetry": null,
-      "observations": []
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": true,
+          "confidence": 0.891,
+          "bbox": [
+            701.3,
+            1030.4,
+            911.5,
+            1248.2
+          ],
+          "bbox_norm": [
+            0.1826,
+            0.4771,
+            0.2374,
+            0.5779
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-2",
+          "stationary": false,
+          "confidence": 0.89,
+          "bbox": [
+            3092.1,
+            1928.9,
+            3444.9,
+            2099.3
+          ],
+          "bbox_norm": [
+            0.8052,
+            0.893,
+            0.8971,
+            0.9719
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.889,
+          "bbox": [
+            2305.3,
+            1826.0,
+            2656.6,
+            2005.5
+          ],
+          "bbox_norm": [
+            0.6003,
+            0.8454,
+            0.6918,
+            0.9285
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": true,
+          "confidence": 0.874,
+          "bbox": [
+            1124.0,
+            636.6,
+            1268.6,
+            796.1
+          ],
+          "bbox_norm": [
+            0.2927,
+            0.2947,
+            0.3304,
+            0.3686
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": true,
+          "confidence": 0.854,
+          "bbox": [
+            961.8,
+            821.6,
+            1129.1,
+            991.5
+          ],
+          "bbox_norm": [
+            0.2505,
+            0.3804,
+            0.294,
+            0.459
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.849,
+          "bbox": [
+            1255.8,
+            456.3,
+            1382.3,
+            593.8
+          ],
+          "bbox_norm": [
+            0.327,
+            0.2113,
+            0.36,
+            0.2749
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.836,
+          "bbox": [
+            1395.9,
+            322.2,
+            1505.6,
+            432.8
+          ],
+          "bbox_norm": [
+            0.3635,
+            0.1492,
+            0.3921,
+            0.2004
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.831,
+          "bbox": [
+            1466.7,
+            231.3,
+            1568.5,
+            332.6
+          ],
+          "bbox_norm": [
+            0.3819,
+            0.1071,
+            0.4085,
+            0.154
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.761,
+          "bbox": [
+            2339.9,
+            523.1,
+            2576.7,
+            688.3
+          ],
+          "bbox_norm": [
+            0.6093,
+            0.2422,
+            0.671,
+            0.3186
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.76; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-53",
+          "stationary": true,
+          "confidence": 0.671,
+          "bbox": [
+            1115.3,
+            1475.2,
+            1161.1,
+            1585.7
+          ],
+          "bbox_norm": [
+            0.2904,
+            0.683,
+            0.3024,
+            0.7341
+          ],
+          "notes": "visdrone-yolov8s(pedestrian) conf=0.67; cam=moving",
+          "label_source": "detector"
+        }
+      ]
     },
     {
       "frame_id": "clip-bicycle-0003",
-      "timestamp": "2026-12-22T12:00:03+05:30",
+      "timestamp": "2026-12-22T12:00:00.630000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 3.0,
+      "video_offset_s": 0.63,
       "camera_motion": "moving",
       "telemetry": null,
-      "observations": []
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.896,
+          "bbox": [
+            675.9,
+            1101.0,
+            891.7,
+            1324.6
+          ],
+          "bbox_norm": [
+            0.176,
+            0.5097,
+            0.2322,
+            0.6133
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.895,
+          "bbox": [
+            2265.3,
+            1923.3,
+            2622.8,
+            2106.1
+          ],
+          "bbox_norm": [
+            0.5899,
+            0.8904,
+            0.683,
+            0.9751
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": true,
+          "confidence": 0.877,
+          "bbox": [
+            1109.3,
+            694.6,
+            1257.1,
+            857.7
+          ],
+          "bbox_norm": [
+            0.2889,
+            0.3216,
+            0.3274,
+            0.3971
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-2",
+          "stationary": false,
+          "confidence": 0.865,
+          "bbox": [
+            3114.2,
+            2029.4,
+            3382.7,
+            2156.4
+          ],
+          "bbox_norm": [
+            0.811,
+            0.9395,
+            0.8809,
+            0.9984
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": true,
+          "confidence": 0.863,
+          "bbox": [
+            945.2,
+            883.5,
+            1116.5,
+            1057.7
+          ],
+          "bbox_norm": [
+            0.2461,
+            0.409,
+            0.2908,
+            0.4897
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.845,
+          "bbox": [
+            1245.3,
+            511.3,
+            1373.5,
+            650.8
+          ],
+          "bbox_norm": [
+            0.3243,
+            0.2367,
+            0.3577,
+            0.3013
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.84,
+          "bbox": [
+            2339.2,
+            578.9,
+            2581.7,
+            748.5
+          ],
+          "bbox_norm": [
+            0.6092,
+            0.268,
+            0.6723,
+            0.3465
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.84; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.834,
+          "bbox": [
+            1387.5,
+            372.8,
+            1499.3,
+            485.6
+          ],
+          "bbox_norm": [
+            0.3613,
+            0.1726,
+            0.3904,
+            0.2248
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.803,
+          "bbox": [
+            1457.5,
+            280.2,
+            1561.4,
+            383.9
+          ],
+          "bbox_norm": [
+            0.3795,
+            0.1297,
+            0.4066,
+            0.1777
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.80; cam=moving",
+          "label_source": "detector"
+        }
+      ]
     },
     {
       "frame_id": "clip-bicycle-0004",
-      "timestamp": "2026-12-22T12:00:04+05:30",
+      "timestamp": "2026-12-22T12:00:00.830000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 4.0,
+      "video_offset_s": 0.83,
       "camera_motion": "moving",
       "telemetry": null,
-      "observations": []
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.897,
+          "bbox": [
+            649.7,
+            1173.3,
+            872.1,
+            1404.1
+          ],
+          "bbox_norm": [
+            0.1692,
+            0.5432,
+            0.2271,
+            0.65
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": true,
+          "confidence": 0.879,
+          "bbox": [
+            1094.9,
+            755.1,
+            1245.1,
+            920.9
+          ],
+          "bbox_norm": [
+            0.2851,
+            0.3496,
+            0.3243,
+            0.4263
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-3",
+          "stationary": false,
+          "confidence": 0.875,
+          "bbox": [
+            2267.2,
+            2022.4,
+            2546.9,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.5904,
+            0.9363,
+            0.6633,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.87,
+          "bbox": [
+            925.9,
+            948.7,
+            1100.8,
+            1126.6
+          ],
+          "bbox_norm": [
+            0.2411,
+            0.4392,
+            0.2867,
+            0.5216
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.865,
+          "bbox": [
+            1233.7,
+            565.7,
+            1364.1,
+            707.6
+          ],
+          "bbox_norm": [
+            0.3213,
+            0.2619,
+            0.3552,
+            0.3276
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.846,
+          "bbox": [
+            1375.9,
+            422.3,
+            1492.3,
+            539.9
+          ],
+          "bbox_norm": [
+            0.3583,
+            0.1955,
+            0.3886,
+            0.2499
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.827,
+          "bbox": [
+            1449.8,
+            330.1,
+            1555.9,
+            435.9
+          ],
+          "bbox_norm": [
+            0.3775,
+            0.1528,
+            0.4052,
+            0.2018
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.745,
+          "bbox": [
+            2340.7,
+            636.0,
+            2587.9,
+            809.4
+          ],
+          "bbox_norm": [
+            0.6096,
+            0.2945,
+            0.6739,
+            0.3747
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.75; cam=moving",
+          "label_source": "detector"
+        }
+      ]
     },
     {
       "frame_id": "clip-bicycle-0005",
+      "timestamp": "2026-12-22T12:00:01.040000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 1.04,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.908,
+          "bbox": [
+            620.9,
+            1246.3,
+            849.9,
+            1484.1
+          ],
+          "bbox_norm": [
+            0.1617,
+            0.577,
+            0.2213,
+            0.6871
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.91; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": true,
+          "confidence": 0.88,
+          "bbox": [
+            1079.5,
+            815.3,
+            1232.4,
+            984.0
+          ],
+          "bbox_norm": [
+            0.2811,
+            0.3774,
+            0.3209,
+            0.4556
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.866,
+          "bbox": [
+            901.8,
+            1014.9,
+            1086.5,
+            1203.2
+          ],
+          "bbox_norm": [
+            0.2348,
+            0.4699,
+            0.2829,
+            0.557
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.863,
+          "bbox": [
+            1223.7,
+            623.4,
+            1353.0,
+            763.8
+          ],
+          "bbox_norm": [
+            0.3187,
+            0.2886,
+            0.3524,
+            0.3536
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.851,
+          "bbox": [
+            1369.2,
+            475.7,
+            1485.1,
+            592.6
+          ],
+          "bbox_norm": [
+            0.3566,
+            0.2202,
+            0.3867,
+            0.2743
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.821,
+          "bbox": [
+            1442.7,
+            380.0,
+            1550.8,
+            488.1
+          ],
+          "bbox_norm": [
+            0.3757,
+            0.1759,
+            0.4038,
+            0.226
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.7,
+          "bbox": [
+            2341.3,
+            692.5,
+            2595.2,
+            871.4
+          ],
+          "bbox_norm": [
+            0.6097,
+            0.3206,
+            0.6758,
+            0.4034
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.70; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-135",
+          "stationary": true,
+          "confidence": 0.636,
+          "bbox": [
+            1479.8,
+            1266.1,
+            1510.4,
+            1340.1
+          ],
+          "bbox_norm": [
+            0.3854,
+            0.5862,
+            0.3933,
+            0.6204
+          ],
+          "notes": "visdrone-yolov8s(people) conf=0.64; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0006",
+      "timestamp": "2026-12-22T12:00:01.250000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 1.25,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.902,
+          "bbox": [
+            590.2,
+            1321.7,
+            825.8,
+            1566.7
+          ],
+          "bbox_norm": [
+            0.1537,
+            0.6119,
+            0.215,
+            0.7253
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.873,
+          "bbox": [
+            1063.6,
+            877.6,
+            1219.9,
+            1050.1
+          ],
+          "bbox_norm": [
+            0.277,
+            0.4063,
+            0.3177,
+            0.4862
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.873,
+          "bbox": [
+            882.4,
+            1083.6,
+            1069.6,
+            1274.7
+          ],
+          "bbox_norm": [
+            0.2298,
+            0.5016,
+            0.2785,
+            0.5901
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.855,
+          "bbox": [
+            1212.2,
+            681.1,
+            1343.4,
+            823.3
+          ],
+          "bbox_norm": [
+            0.3157,
+            0.3153,
+            0.3498,
+            0.3812
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.853,
+          "bbox": [
+            1359.7,
+            526.9,
+            1478.9,
+            647.1
+          ],
+          "bbox_norm": [
+            0.3541,
+            0.2439,
+            0.3851,
+            0.2996
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.846,
+          "bbox": [
+            1435.1,
+            429.9,
+            1545.0,
+            539.9
+          ],
+          "bbox_norm": [
+            0.3737,
+            0.199,
+            0.4023,
+            0.25
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.809,
+          "bbox": [
+            2343.4,
+            750.4,
+            2601.0,
+            932.9
+          ],
+          "bbox_norm": [
+            0.6103,
+            0.3474,
+            0.6773,
+            0.4319
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.81; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0007",
+      "timestamp": "2026-12-22T12:00:01.460000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 1.46,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.902,
+          "bbox": [
+            557.9,
+            1400.8,
+            802.1,
+            1655.3
+          ],
+          "bbox_norm": [
+            0.1453,
+            0.6485,
+            0.2089,
+            0.7664
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.885,
+          "bbox": [
+            859.5,
+            1152.7,
+            1051.3,
+            1348.9
+          ],
+          "bbox_norm": [
+            0.2238,
+            0.5337,
+            0.2738,
+            0.6245
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.881,
+          "bbox": [
+            1046.9,
+            940.7,
+            1206.5,
+            1116.8
+          ],
+          "bbox_norm": [
+            0.2726,
+            0.4355,
+            0.3142,
+            0.5171
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.858,
+          "bbox": [
+            1350.7,
+            582.1,
+            1471.4,
+            703.6
+          ],
+          "bbox_norm": [
+            0.3518,
+            0.2695,
+            0.3832,
+            0.3257
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.856,
+          "bbox": [
+            1200.0,
+            738.4,
+            1333.4,
+            883.1
+          ],
+          "bbox_norm": [
+            0.3125,
+            0.3418,
+            0.3472,
+            0.4088
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.85,
+          "bbox": [
+            1426.6,
+            480.3,
+            1539.2,
+            593.4
+          ],
+          "bbox_norm": [
+            0.3715,
+            0.2224,
+            0.4008,
+            0.2747
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.78,
+          "bbox": [
+            2346.2,
+            808.8,
+            2609.1,
+            996.3
+          ],
+          "bbox_norm": [
+            0.611,
+            0.3745,
+            0.6794,
+            0.4613
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.78; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0008",
+      "timestamp": "2026-12-22T12:00:01.670000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 1.67,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.908,
+          "bbox": [
+            523.1,
+            1486.0,
+            774.5,
+            1748.5
+          ],
+          "bbox_norm": [
+            0.1362,
+            0.688,
+            0.2017,
+            0.8095
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.91; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.883,
+          "bbox": [
+            1028.6,
+            1006.8,
+            1192.2,
+            1187.6
+          ],
+          "bbox_norm": [
+            0.2679,
+            0.4661,
+            0.3105,
+            0.5498
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.872,
+          "bbox": [
+            1185.2,
+            797.1,
+            1322.4,
+            946.0
+          ],
+          "bbox_norm": [
+            0.3086,
+            0.369,
+            0.3444,
+            0.4379
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.871,
+          "bbox": [
+            836.3,
+            1226.9,
+            1033.1,
+            1428.5
+          ],
+          "bbox_norm": [
+            0.2178,
+            0.568,
+            0.269,
+            0.6614
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.855,
+          "bbox": [
+            1340.6,
+            637.8,
+            1463.0,
+            761.2
+          ],
+          "bbox_norm": [
+            0.3491,
+            0.2953,
+            0.381,
+            0.3524
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.82,
+          "bbox": [
+            1418.0,
+            533.5,
+            1531.1,
+            647.3
+          ],
+          "bbox_norm": [
+            0.3693,
+            0.247,
+            0.3987,
+            0.2997
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.769,
+          "bbox": [
+            2352.2,
+            872.1,
+            2616.6,
+            1061.8
+          ],
+          "bbox_norm": [
+            0.6125,
+            0.4038,
+            0.6814,
+            0.4916
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.77; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "person",
+          "zone": "clip_bicycle",
+          "track_id": "bt-221",
+          "stationary": true,
+          "confidence": 0.594,
+          "bbox": [
+            1483.4,
+            1392.3,
+            1516.5,
+            1470.6
+          ],
+          "bbox_norm": [
+            0.3863,
+            0.6446,
+            0.3949,
+            0.6808
+          ],
+          "notes": "visdrone-yolov8s(people) conf=0.59; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0009",
+      "timestamp": "2026-12-22T12:00:01.880000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 1.88,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.906,
+          "bbox": [
+            484.0,
+            1574.2,
+            746.2,
+            1848.4
+          ],
+          "bbox_norm": [
+            0.1261,
+            0.7288,
+            0.1943,
+            0.8557
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.91; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.896,
+          "bbox": [
+            1009.8,
+            1073.9,
+            1178.7,
+            1260.9
+          ],
+          "bbox_norm": [
+            0.263,
+            0.4972,
+            0.307,
+            0.5837
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.881,
+          "bbox": [
+            811.1,
+            1303.5,
+            1013.2,
+            1511.1
+          ],
+          "bbox_norm": [
+            0.2112,
+            0.6035,
+            0.2639,
+            0.6996
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": true,
+          "confidence": 0.863,
+          "bbox": [
+            1170.8,
+            858.9,
+            1311.8,
+            1011.7
+          ],
+          "bbox_norm": [
+            0.3049,
+            0.3976,
+            0.3416,
+            0.4684
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.851,
+          "bbox": [
+            1330.2,
+            694.7,
+            1453.8,
+            819.3
+          ],
+          "bbox_norm": [
+            0.3464,
+            0.3216,
+            0.3786,
+            0.3793
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.831,
+          "bbox": [
+            1409.1,
+            587.4,
+            1524.1,
+            703.3
+          ],
+          "bbox_norm": [
+            0.3669,
+            0.2719,
+            0.3969,
+            0.3256
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.747,
+          "bbox": [
+            2356.3,
+            935.7,
+            2626.1,
+            1130.3
+          ],
+          "bbox_norm": [
+            0.6136,
+            0.4332,
+            0.6839,
+            0.5233
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.75; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0010",
+      "timestamp": "2026-12-22T12:00:02.090000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 2.09,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.905,
+          "bbox": [
+            440.8,
+            1666.5,
+            715.0,
+            1954.1
+          ],
+          "bbox_norm": [
+            0.1148,
+            0.7715,
+            0.1862,
+            0.9047
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.887,
+          "bbox": [
+            988.3,
+            1144.8,
+            1161.9,
+            1337.2
+          ],
+          "bbox_norm": [
+            0.2574,
+            0.53,
+            0.3026,
+            0.6191
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.881,
+          "bbox": [
+            784.1,
+            1385.8,
+            991.1,
+            1599.1
+          ],
+          "bbox_norm": [
+            0.2042,
+            0.6416,
+            0.2581,
+            0.7403
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.868,
+          "bbox": [
+            1154.8,
+            922.8,
+            1299.2,
+            1079.4
+          ],
+          "bbox_norm": [
+            0.3007,
+            0.4272,
+            0.3383,
+            0.4997
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.854,
+          "bbox": [
+            1319.2,
+            750.8,
+            1446.7,
+            879.6
+          ],
+          "bbox_norm": [
+            0.3435,
+            0.3476,
+            0.3767,
+            0.4072
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.844,
+          "bbox": [
+            1400.0,
+            640.7,
+            1518.5,
+            760.8
+          ],
+          "bbox_norm": [
+            0.3646,
+            0.2966,
+            0.3955,
+            0.3522
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": true,
+          "confidence": 0.806,
+          "bbox": [
+            2359.7,
+            1001.1,
+            2634.0,
+            1200.2
+          ],
+          "bbox_norm": [
+            0.6145,
+            0.4635,
+            0.6859,
+            0.5556
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.81; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0011",
+      "timestamp": "2026-12-22T12:00:02.290000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 2.29,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.909,
+          "bbox": [
+            396.2,
+            1765.9,
+            681.8,
+            2066.4
+          ],
+          "bbox_norm": [
+            0.1032,
+            0.8175,
+            0.1776,
+            0.9567
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.91; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.891,
+          "bbox": [
+            966.9,
+            1217.9,
+            1145.3,
+            1416.0
+          ],
+          "bbox_norm": [
+            0.2518,
+            0.5638,
+            0.2983,
+            0.6556
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.891,
+          "bbox": [
+            755.7,
+            1471.6,
+            967.9,
+            1690.6
+          ],
+          "bbox_norm": [
+            0.1968,
+            0.6813,
+            0.252,
+            0.7827
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.863,
+          "bbox": [
+            1139.9,
+            987.9,
+            1287.7,
+            1148.4
+          ],
+          "bbox_norm": [
+            0.2968,
+            0.4574,
+            0.3353,
+            0.5317
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.85,
+          "bbox": [
+            1307.5,
+            808.5,
+            1438.7,
+            941.5
+          ],
+          "bbox_norm": [
+            0.3405,
+            0.3743,
+            0.3747,
+            0.4359
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.847,
+          "bbox": [
+            1390.2,
+            696.8,
+            1510.7,
+            819.4
+          ],
+          "bbox_norm": [
+            0.362,
+            0.3226,
+            0.3934,
+            0.3793
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": false,
+          "confidence": 0.803,
+          "bbox": [
+            2366.7,
+            1071.3,
+            2641.9,
+            1272.1
+          ],
+          "bbox_norm": [
+            0.6163,
+            0.496,
+            0.688,
+            0.5889
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.80; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0012",
+      "timestamp": "2026-12-22T12:00:02.500000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 2.5,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.901,
+          "bbox": [
+            943.4,
+            1294.2,
+            1128.2,
+            1500.3
+          ],
+          "bbox_norm": [
+            0.2457,
+            0.5992,
+            0.2938,
+            0.6946
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.9,
+          "bbox": [
+            357.1,
+            1869.1,
+            632.9,
+            2156.0
+          ],
+          "bbox_norm": [
+            0.093,
+            0.8653,
+            0.1648,
+            0.9982
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.896,
+          "bbox": [
+            722.4,
+            1558.0,
+            944.7,
+            1788.6
+          ],
+          "bbox_norm": [
+            0.1881,
+            0.7213,
+            0.246,
+            0.828
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.866,
+          "bbox": [
+            1123.5,
+            1055.5,
+            1274.5,
+            1219.6
+          ],
+          "bbox_norm": [
+            0.2926,
+            0.4887,
+            0.3319,
+            0.5646
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": true,
+          "confidence": 0.854,
+          "bbox": [
+            1295.6,
+            871.4,
+            1427.6,
+            1005.5
+          ],
+          "bbox_norm": [
+            0.3374,
+            0.4034,
+            0.3718,
+            0.4655
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.846,
+          "bbox": [
+            1380.0,
+            754.1,
+            1503.2,
+            880.0
+          ],
+          "bbox_norm": [
+            0.3594,
+            0.3491,
+            0.3915,
+            0.4074
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "van",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": false,
+          "confidence": 0.586,
+          "bbox": [
+            2375.2,
+            1144.3,
+            2653.4,
+            1348.4
+          ],
+          "bbox_norm": [
+            0.6185,
+            0.5298,
+            0.691,
+            0.6242
+          ],
+          "notes": "visdrone-yolov8s(van) conf=0.59; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0013",
+      "timestamp": "2026-12-22T12:00:02.710000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 2.71,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.902,
+          "bbox": [
+            918.4,
+            1373.3,
+            1109.6,
+            1587.3
+          ],
+          "bbox_norm": [
+            0.2392,
+            0.6358,
+            0.289,
+            0.7348
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.891,
+          "bbox": [
+            688.5,
+            1650.0,
+            919.2,
+            1890.3
+          ],
+          "bbox_norm": [
+            0.1793,
+            0.7639,
+            0.2394,
+            0.8751
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.873,
+          "bbox": [
+            1105.1,
+            1125.9,
+            1260.0,
+            1294.3
+          ],
+          "bbox_norm": [
+            0.2878,
+            0.5212,
+            0.3281,
+            0.5992
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.867,
+          "bbox": [
+            1283.7,
+            934.6,
+            1418.1,
+            1071.4
+          ],
+          "bbox_norm": [
+            0.3343,
+            0.4327,
+            0.3693,
+            0.496
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1",
+          "stationary": false,
+          "confidence": 0.865,
+          "bbox": [
+            361.8,
+            1981.2,
+            570.2,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.0942,
+            0.9172,
+            0.1485,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.851,
+          "bbox": [
+            1369.2,
+            812.8,
+            1494.1,
+            940.9
+          ],
+          "bbox_norm": [
+            0.3566,
+            0.3763,
+            0.3891,
+            0.4356
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": false,
+          "confidence": 0.679,
+          "bbox": [
+            2420.4,
+            1205.5,
+            2653.2,
+            1372.9
+          ],
+          "bbox_norm": [
+            0.6303,
+            0.5581,
+            0.6909,
+            0.6356
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.68; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0014",
+      "timestamp": "2026-12-22T12:00:02.920000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 2.92,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.897,
+          "bbox": [
+            651.7,
+            1746.1,
+            891.9,
+            1997.8
+          ],
+          "bbox_norm": [
+            0.1697,
+            0.8084,
+            0.2323,
+            0.9249
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.894,
+          "bbox": [
+            891.5,
+            1455.7,
+            1088.7,
+            1677.2
+          ],
+          "bbox_norm": [
+            0.2322,
+            0.6739,
+            0.2835,
+            0.7765
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": true,
+          "confidence": 0.87,
+          "bbox": [
+            2396.2,
+            1287.5,
+            2677.9,
+            1504.1
+          ],
+          "bbox_norm": [
+            0.624,
+            0.5961,
+            0.6974,
+            0.6963
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.862,
+          "bbox": [
+            1086.7,
+            1197.7,
+            1245.8,
+            1371.1
+          ],
+          "bbox_norm": [
+            0.283,
+            0.5545,
+            0.3244,
+            0.6348
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.862,
+          "bbox": [
+            1270.0,
+            998.3,
+            1408.7,
+            1140.0
+          ],
+          "bbox_norm": [
+            0.3307,
+            0.4622,
+            0.3668,
+            0.5278
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.854,
+          "bbox": [
+            1358.7,
+            872.9,
+            1486.1,
+            1003.9
+          ],
+          "bbox_norm": [
+            0.3538,
+            0.4041,
+            0.387,
+            0.4648
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": false,
+          "confidence": 0.634,
+          "bbox": [
+            2444.1,
+            1276.7,
+            2670.7,
+            1437.4
+          ],
+          "bbox_norm": [
+            0.6365,
+            0.5911,
+            0.6955,
+            0.6655
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.63; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0015",
+      "timestamp": "2026-12-22T12:00:03.130000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 3.13,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.907,
+          "bbox": [
+            863.8,
+            1541.5,
+            1068.2,
+            1772.1
+          ],
+          "bbox_norm": [
+            0.2249,
+            0.7137,
+            0.2782,
+            0.8204
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.91; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.903,
+          "bbox": [
+            612.7,
+            1848.0,
+            861.6,
+            2109.8
+          ],
+          "bbox_norm": [
+            0.1596,
+            0.8555,
+            0.2244,
+            0.9767
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.875,
+          "bbox": [
+            1066.5,
+            1271.5,
+            1229.7,
+            1449.8
+          ],
+          "bbox_norm": [
+            0.2777,
+            0.5886,
+            0.3202,
+            0.6712
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.863,
+          "bbox": [
+            1255.9,
+            1064.1,
+            1397.2,
+            1209.2
+          ],
+          "bbox_norm": [
+            0.3271,
+            0.4926,
+            0.3639,
+            0.5598
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": true,
+          "confidence": 0.856,
+          "bbox": [
+            1349.0,
+            934.9,
+            1478.6,
+            1069.1
+          ],
+          "bbox_norm": [
+            0.3513,
+            0.4328,
+            0.3851,
+            0.4949
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-397",
+          "stationary": true,
+          "confidence": 0.849,
+          "bbox": [
+            1471.7,
+            714.3,
+            1593.0,
+            849.9
+          ],
+          "bbox_norm": [
+            0.3833,
+            0.3307,
+            0.4148,
+            0.3935
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.778,
+          "bbox": [
+            2404.4,
+            1362.0,
+            2690.3,
+            1581.8
+          ],
+          "bbox_norm": [
+            0.6261,
+            0.6306,
+            0.7006,
+            0.7323
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.78; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-10",
+          "stationary": false,
+          "confidence": 0.645,
+          "bbox": [
+            2456.2,
+            1350.8,
+            2678.6,
+            1505.9
+          ],
+          "bbox_norm": [
+            0.6396,
+            0.6254,
+            0.6976,
+            0.6972
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.64; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0016",
+      "timestamp": "2026-12-22T12:00:03.340000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 3.34,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.901,
+          "bbox": [
+            835.1,
+            1630.7,
+            1046.9,
+            1870.5
+          ],
+          "bbox_norm": [
+            0.2175,
+            0.755,
+            0.2726,
+            0.866
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.879,
+          "bbox": [
+            1044.5,
+            1346.8,
+            1214.3,
+            1532.7
+          ],
+          "bbox_norm": [
+            0.272,
+            0.6235,
+            0.3162,
+            0.7096
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.865,
+          "bbox": [
+            1240.5,
+            1130.7,
+            1385.7,
+            1280.6
+          ],
+          "bbox_norm": [
+            0.323,
+            0.5235,
+            0.3609,
+            0.5929
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.849,
+          "bbox": [
+            1337.1,
+            997.3,
+            1470.1,
+            1135.7
+          ],
+          "bbox_norm": [
+            0.3482,
+            0.4617,
+            0.3828,
+            0.5258
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-6",
+          "stationary": false,
+          "confidence": 0.842,
+          "bbox": [
+            596.8,
+            1952.3,
+            811.4,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.1554,
+            0.9039,
+            0.2113,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.737,
+          "bbox": [
+            2453.4,
+            1426.8,
+            2691.8,
+            1609.0
+          ],
+          "bbox_norm": [
+            0.6389,
+            0.6606,
+            0.701,
+            0.7449
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.74; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0017",
+      "timestamp": "2026-12-22T12:00:03.550000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 3.55,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.913,
+          "bbox": [
+            803.1,
+            1724.4,
+            1022.2,
+            1973.7
+          ],
+          "bbox_norm": [
+            0.2091,
+            0.7983,
+            0.2662,
+            0.9137
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.91; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.882,
+          "bbox": [
+            1022.2,
+            1425.6,
+            1197.6,
+            1618.3
+          ],
+          "bbox_norm": [
+            0.2662,
+            0.66,
+            0.3119,
+            0.7492
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-482",
+          "stationary": true,
+          "confidence": 0.862,
+          "bbox": [
+            2422.9,
+            1532.1,
+            2727.1,
+            1771.2
+          ],
+          "bbox_norm": [
+            0.631,
+            0.7093,
+            0.7102,
+            0.82
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.86,
+          "bbox": [
+            1224.9,
+            1199.1,
+            1373.5,
+            1353.6
+          ],
+          "bbox_norm": [
+            0.319,
+            0.5551,
+            0.3577,
+            0.6266
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.859,
+          "bbox": [
+            1323.9,
+            1059.9,
+            1461.8,
+            1204.2
+          ],
+          "bbox_norm": [
+            0.3448,
+            0.4907,
+            0.3807,
+            0.5575
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.734,
+          "bbox": [
+            2482.7,
+            1507.1,
+            2710.6,
+            1680.2
+          ],
+          "bbox_norm": [
+            0.6465,
+            0.6977,
+            0.7059,
+            0.7779
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.73; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0018",
+      "timestamp": "2026-12-22T12:00:03.750000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 3.75,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.903,
+          "bbox": [
+            768.7,
+            1821.0,
+            997.3,
+            2082.4
+          ],
+          "bbox_norm": [
+            0.2002,
+            0.8431,
+            0.2597,
+            0.9641
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.875,
+          "bbox": [
+            999.1,
+            1506.9,
+            1180.0,
+            1706.2
+          ],
+          "bbox_norm": [
+            0.2602,
+            0.6976,
+            0.3073,
+            0.7899
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-482",
+          "stationary": false,
+          "confidence": 0.874,
+          "bbox": [
+            2432.1,
+            1613.8,
+            2744.8,
+            1859.8
+          ],
+          "bbox_norm": [
+            0.6334,
+            0.7471,
+            0.7148,
+            0.861
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.868,
+          "bbox": [
+            1208.9,
+            1269.7,
+            1362.0,
+            1429.7
+          ],
+          "bbox_norm": [
+            0.3148,
+            0.5878,
+            0.3547,
+            0.6619
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.868,
+          "bbox": [
+            1311.6,
+            1124.7,
+            1451.2,
+            1271.6
+          ],
+          "bbox_norm": [
+            0.3416,
+            0.5207,
+            0.3779,
+            0.5887
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-521",
+          "stationary": true,
+          "confidence": 0.862,
+          "bbox": [
+            1442.4,
+            888.4,
+            1572.9,
+            1031.8
+          ],
+          "bbox_norm": [
+            0.3756,
+            0.4113,
+            0.4096,
+            0.4777
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.817,
+          "bbox": [
+            2499.8,
+            1592.0,
+            2734.2,
+            1769.3
+          ],
+          "bbox_norm": [
+            0.651,
+            0.7371,
+            0.712,
+            0.8191
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0019",
+      "timestamp": "2026-12-22T12:00:03.960000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 3.96,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.882,
+          "bbox": [
+            741.4,
+            1922.3,
+            954.3,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.1931,
+            0.89,
+            0.2485,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.866,
+          "bbox": [
+            973.6,
+            1591.0,
+            1162.0,
+            1799.3
+          ],
+          "bbox_norm": [
+            0.2535,
+            0.7366,
+            0.3026,
+            0.833
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-482",
+          "stationary": false,
+          "confidence": 0.866,
+          "bbox": [
+            2438.9,
+            1701.1,
+            2778.4,
+            1968.7
+          ],
+          "bbox_norm": [
+            0.6351,
+            0.7875,
+            0.7235,
+            0.9114
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.862,
+          "bbox": [
+            1193.4,
+            1344.5,
+            1350.1,
+            1508.9
+          ],
+          "bbox_norm": [
+            0.3108,
+            0.6224,
+            0.3516,
+            0.6986
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.854,
+          "bbox": [
+            1297.1,
+            1191.3,
+            1441.5,
+            1344.2
+          ],
+          "bbox_norm": [
+            0.3378,
+            0.5515,
+            0.3754,
+            0.6223
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.673,
+          "bbox": [
+            2507.7,
+            1678.9,
+            2750.9,
+            1861.6
+          ],
+          "bbox_norm": [
+            0.653,
+            0.7773,
+            0.7164,
+            0.8619
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.67; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0020",
+      "timestamp": "2026-12-22T12:00:04.170000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 4.17,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.879,
+          "bbox": [
+            945.8,
+            1679.7,
+            1140.7,
+            1896.3
+          ],
+          "bbox_norm": [
+            0.2463,
+            0.7776,
+            0.2971,
+            0.8779
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.868,
+          "bbox": [
+            1172.8,
+            1419.1,
+            1335.2,
+            1590.7
+          ],
+          "bbox_norm": [
+            0.3054,
+            0.657,
+            0.3477,
+            0.7364
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.862,
+          "bbox": [
+            1281.9,
+            1260.3,
+            1430.9,
+            1419.1
+          ],
+          "bbox_norm": [
+            0.3338,
+            0.5835,
+            0.3726,
+            0.657
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-482",
+          "stationary": false,
+          "confidence": 0.814,
+          "bbox": [
+            2455.2,
+            1809.7,
+            2795.4,
+            2078.2
+          ],
+          "bbox_norm": [
+            0.6394,
+            0.8378,
+            0.728,
+            0.9621
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.81; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.79,
+          "bbox": [
+            2513.0,
+            1767.2,
+            2773.4,
+            1961.5
+          ],
+          "bbox_norm": [
+            0.6544,
+            0.8182,
+            0.7222,
+            0.9081
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.79; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-4",
+          "stationary": false,
+          "confidence": 0.785,
+          "bbox": [
+            749.4,
+            2029.2,
+            903.0,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.1951,
+            0.9395,
+            0.2352,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.79; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "truck",
+          "zone": "clip_bicycle",
+          "track_id": "bt-577",
+          "stationary": true,
+          "confidence": 0.599,
+          "bbox": [
+            3330.8,
+            1577.7,
+            3802.9,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.8674,
+            0.7304,
+            0.9903,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(truck) conf=0.60; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0021",
+      "timestamp": "2026-12-22T12:00:04.380000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 4.38,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.884,
+          "bbox": [
+            915.5,
+            1771.8,
+            1118.0,
+            1997.7
+          ],
+          "bbox_norm": [
+            0.2384,
+            0.8203,
+            0.2911,
+            0.9249
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.878,
+          "bbox": [
+            1152.4,
+            1496.2,
+            1320.9,
+            1675.4
+          ],
+          "bbox_norm": [
+            0.3001,
+            0.6927,
+            0.344,
+            0.7756
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.87,
+          "bbox": [
+            1265.3,
+            1329.9,
+            1419.2,
+            1495.1
+          ],
+          "bbox_norm": [
+            0.3295,
+            0.6157,
+            0.3696,
+            0.6922
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-580",
+          "stationary": true,
+          "confidence": 0.845,
+          "bbox": [
+            1408.5,
+            1071.3,
+            1549.5,
+            1228.2
+          ],
+          "bbox_norm": [
+            0.3668,
+            0.496,
+            0.4035,
+            0.5686
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-380",
+          "stationary": false,
+          "confidence": 0.818,
+          "bbox": [
+            2528.8,
+            1860.6,
+            2800.7,
+            2062.7
+          ],
+          "bbox_norm": [
+            0.6585,
+            0.8614,
+            0.7293,
+            0.9549
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-482",
+          "stationary": false,
+          "confidence": 0.776,
+          "bbox": [
+            2485.0,
+            1910.6,
+            2801.3,
+            2158.9
+          ],
+          "bbox_norm": [
+            0.6471,
+            0.8845,
+            0.7295,
+            0.9995
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.78; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0022",
+      "timestamp": "2026-12-22T12:00:04.590000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 4.59,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.883,
+          "bbox": [
+            882.7,
+            1866.9,
+            1093.6,
+            2103.2
+          ],
+          "bbox_norm": [
+            0.2299,
+            0.8643,
+            0.2848,
+            0.9737
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.879,
+          "bbox": [
+            1130.8,
+            1575.6,
+            1305.7,
+            1763.1
+          ],
+          "bbox_norm": [
+            0.2945,
+            0.7295,
+            0.34,
+            0.8163
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.868,
+          "bbox": [
+            1248.7,
+            1403.0,
+            1406.0,
+            1573.0
+          ],
+          "bbox_norm": [
+            0.3252,
+            0.6496,
+            0.3661,
+            0.7282
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-482",
+          "stationary": true,
+          "confidence": 0.737,
+          "bbox": [
+            2529.0,
+            1977.8,
+            2794.9,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.6586,
+            0.9157,
+            0.7278,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.74; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0023",
+      "timestamp": "2026-12-22T12:00:04.800000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 4.8,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.883,
+          "bbox": [
+            1229.6,
+            1477.4,
+            1393.6,
+            1655.7
+          ],
+          "bbox_norm": [
+            0.3202,
+            0.684,
+            0.3629,
+            0.7665
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.873,
+          "bbox": [
+            1108.7,
+            1661.6,
+            1288.0,
+            1854.7
+          ],
+          "bbox_norm": [
+            0.2887,
+            0.7693,
+            0.3354,
+            0.8586
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-5",
+          "stationary": false,
+          "confidence": 0.834,
+          "bbox": [
+            866.8,
+            1967.8,
+            1051.0,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.2257,
+            0.911,
+            0.2737,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0024",
       "timestamp": "2026-12-22T12:00:05+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
       "video_offset_s": 5.0,
       "camera_motion": "moving",
       "telemetry": null,
-      "observations": []
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.884,
+          "bbox": [
+            1084.2,
+            1746.9,
+            1272.5,
+            1951.2
+          ],
+          "bbox_norm": [
+            0.2823,
+            0.8087,
+            0.3314,
+            0.9034
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.884,
+          "bbox": [
+            1208.9,
+            1554.8,
+            1380.4,
+            1742.9
+          ],
+          "bbox_norm": [
+            0.3148,
+            0.7198,
+            0.3595,
+            0.8069
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        }
+      ]
     },
     {
-      "frame_id": "clip-bicycle-0006",
-      "timestamp": "2026-12-22T12:00:06.010000+05:30",
+      "frame_id": "clip-bicycle-0025",
+      "timestamp": "2026-12-22T12:00:05.210000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 6.01,
+      "video_offset_s": 5.21,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.886,
+          "bbox": [
+            1055.6,
+            1835.6,
+            1254.7,
+            2053.6
+          ],
+          "bbox_norm": [
+            0.2749,
+            0.8498,
+            0.3267,
+            0.9507
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.883,
+          "bbox": [
+            1188.2,
+            1634.6,
+            1366.4,
+            1831.5
+          ],
+          "bbox_norm": [
+            0.3094,
+            0.7568,
+            0.3558,
+            0.8479
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-685",
+          "stationary": true,
+          "confidence": 0.864,
+          "bbox": [
+            1503.5,
+            1102.7,
+            1643.9,
+            1260.2
+          ],
+          "bbox_norm": [
+            0.3915,
+            0.5105,
+            0.4281,
+            0.5834
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": true,
+          "confidence": 0.856,
+          "bbox": [
+            1352.1,
+            1337.8,
+            1510.4,
+            1517.6
+          ],
+          "bbox_norm": [
+            0.3521,
+            0.6193,
+            0.3933,
+            0.7026
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0026",
+      "timestamp": "2026-12-22T12:00:05.420000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 5.42,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.896,
+          "bbox": [
+            1165.7,
+            1718.5,
+            1349.8,
+            1923.2
+          ],
+          "bbox_norm": [
+            0.3036,
+            0.7956,
+            0.3515,
+            0.8904
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.90; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.882,
+          "bbox": [
+            1337.1,
+            1402.4,
+            1500.9,
+            1588.5
+          ],
+          "bbox_norm": [
+            0.3482,
+            0.6493,
+            0.3909,
+            0.7354
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.866,
+          "bbox": [
+            1031.0,
+            1931.6,
+            1229.1,
+            2148.4
+          ],
+          "bbox_norm": [
+            0.2685,
+            0.8942,
+            0.3201,
+            0.9946
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.87; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0027",
+      "timestamp": "2026-12-22T12:00:05.630000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 5.63,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.888,
+          "bbox": [
+            1143.4,
+            1804.1,
+            1333.5,
+            2017.2
+          ],
+          "bbox_norm": [
+            0.2977,
+            0.8352,
+            0.3473,
+            0.9339
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.863,
+          "bbox": [
+            1318.1,
+            1481.1,
+            1488.7,
+            1675.2
+          ],
+          "bbox_norm": [
+            0.3433,
+            0.6857,
+            0.3877,
+            0.7756
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": true,
+          "confidence": 0.86,
+          "bbox": [
+            1475.8,
+            1235.5,
+            1623.2,
+            1405.0
+          ],
+          "bbox_norm": [
+            0.3843,
+            0.572,
+            0.4227,
+            0.6505
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-7",
+          "stationary": false,
+          "confidence": 0.743,
+          "bbox": [
+            1032.0,
+            2031.8,
+            1182.1,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.2688,
+            0.9406,
+            0.3078,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.74; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0028",
+      "timestamp": "2026-12-22T12:00:05.840000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 5.84,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.893,
+          "bbox": [
+            1117.0,
+            1893.9,
+            1315.8,
+            2118.6
+          ],
+          "bbox_norm": [
+            0.2909,
+            0.8768,
+            0.3426,
+            0.9808
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.882,
+          "bbox": [
+            1462.4,
+            1298.3,
+            1614.9,
+            1473.7
+          ],
+          "bbox_norm": [
+            0.3808,
+            0.6011,
+            0.4205,
+            0.6823
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.846,
+          "bbox": [
+            1299.2,
+            1559.7,
+            1475.8,
+            1761.0
+          ],
+          "bbox_norm": [
+            0.3383,
+            0.7221,
+            0.3843,
+            0.8153
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0029",
+      "timestamp": "2026-12-22T12:00:06.050000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 6.05,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.852,
+          "bbox": [
+            1444.8,
+            1374.2,
+            1603.8,
+            1557.1
+          ],
+          "bbox_norm": [
+            0.3762,
+            0.6362,
+            0.4176,
+            0.7209
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.849,
+          "bbox": [
+            1279.3,
+            1638.2,
+            1464.5,
+            1849.7
+          ],
+          "bbox_norm": [
+            0.3332,
+            0.7584,
+            0.3814,
+            0.8563
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-8",
+          "stationary": false,
+          "confidence": 0.817,
+          "bbox": [
+            1107.4,
+            1987.1,
+            1277.6,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.2884,
+            0.92,
+            0.3327,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.82; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0030",
+      "timestamp": "2026-12-22T12:00:06.260000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 6.26,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.886,
+          "bbox": [
+            1259.4,
+            1719.9,
+            1451.1,
+            1939.6
+          ],
+          "bbox_norm": [
+            0.328,
+            0.7963,
+            0.3779,
+            0.898
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.89; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.784,
+          "bbox": [
+            1427.9,
+            1449.4,
+            1593.4,
+            1640.0
+          ],
+          "bbox_norm": [
+            0.3718,
+            0.671,
+            0.4149,
+            0.7592
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.78; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0031",
+      "timestamp": "2026-12-22T12:00:06.460000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 6.46,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.845,
+          "bbox": [
+            1236.8,
+            1803.5,
+            1436.8,
+            2033.6
+          ],
+          "bbox_norm": [
+            0.3221,
+            0.835,
+            0.3742,
+            0.9415
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.828,
+          "bbox": [
+            1410.3,
+            1524.5,
+            1583.2,
+            1723.8
+          ],
+          "bbox_norm": [
+            0.3673,
+            0.7058,
+            0.4123,
+            0.7981
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0032",
+      "timestamp": "2026-12-22T12:00:06.670000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 6.67,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.88,
+          "bbox": [
+            1391.9,
+            1600.8,
+            1570.6,
+            1807.1
+          ],
+          "bbox_norm": [
+            0.3625,
+            0.7411,
+            0.409,
+            0.8366
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.88; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.802,
+          "bbox": [
+            1214.6,
+            1890.4,
+            1422.0,
+            2129.8
+          ],
+          "bbox_norm": [
+            0.3163,
+            0.8752,
+            0.3703,
+            0.986
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.80; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0033",
+      "timestamp": "2026-12-22T12:00:06.880000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 6.88,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-686",
+          "stationary": false,
+          "confidence": 0.863,
+          "bbox": [
+            1218.2,
+            1980.9,
+            1391.0,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.3173,
+            0.9171,
+            0.3622,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.86; cam=moving",
+          "label_source": "detector"
+        },
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.846,
+          "bbox": [
+            1374.6,
+            1678.7,
+            1560.5,
+            1894.0
+          ],
+          "bbox_norm": [
+            0.358,
+            0.7772,
+            0.4064,
+            0.8768
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.85; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0034",
+      "timestamp": "2026-12-22T12:00:07.090000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 7.09,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.737,
+          "bbox": [
+            1355.9,
+            1756.5,
+            1550.2,
+            1982.7
+          ],
+          "bbox_norm": [
+            0.3531,
+            0.8132,
+            0.4037,
+            0.9179
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.74; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0035",
+      "timestamp": "2026-12-22T12:00:07.300000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 7.3,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "truck",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.607,
+          "bbox": [
+            1336.0,
+            1838.0,
+            1538.2,
+            2074.4
+          ],
+          "bbox_norm": [
+            0.3479,
+            0.8509,
+            0.4006,
+            0.9604
+          ],
+          "notes": "visdrone-yolov8s(truck) conf=0.61; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0036",
+      "timestamp": "2026-12-22T12:00:07.510000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 7.51,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": false,
+          "confidence": 0.726,
+          "bbox": [
+            1318.6,
+            1919.9,
+            1521.3,
+            2156.6
+          ],
+          "bbox_norm": [
+            0.3434,
+            0.8888,
+            0.3962,
+            0.9984
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.73; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0037",
+      "timestamp": "2026-12-22T12:00:07.720000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 7.72,
+      "camera_motion": "moving",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "truck",
+          "zone": "clip_bicycle",
+          "track_id": "bt-736",
+          "stationary": true,
+          "confidence": 0.622,
+          "bbox": [
+            1331.8,
+            2006.3,
+            1490.5,
+            2160.0
+          ],
+          "bbox_norm": [
+            0.3468,
+            0.9288,
+            0.3882,
+            1.0
+          ],
+          "notes": "visdrone-yolov8s(truck) conf=0.62; cam=moving",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0038",
+      "timestamp": "2026-12-22T12:00:07.920000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 7.92,
       "camera_motion": "moving",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0007",
-      "timestamp": "2026-12-22T12:00:07.010000+05:30",
+      "frame_id": "clip-bicycle-0039",
+      "timestamp": "2026-12-22T12:00:08.130000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 7.01,
+      "video_offset_s": 8.13,
       "camera_motion": "moving",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0008",
-      "timestamp": "2026-12-22T12:00:08.010000+05:30",
+      "frame_id": "clip-bicycle-0040",
+      "timestamp": "2026-12-22T12:00:08.340000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 8.01,
-      "camera_motion": "moving",
+      "video_offset_s": 8.34,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0009",
-      "timestamp": "2026-12-22T12:00:09.010000+05:30",
+      "frame_id": "clip-bicycle-0041",
+      "timestamp": "2026-12-22T12:00:08.550000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 9.01,
-      "camera_motion": "moving",
+      "video_offset_s": 8.55,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0010",
+      "frame_id": "clip-bicycle-0042",
+      "timestamp": "2026-12-22T12:00:08.760000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 8.76,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1075",
+          "stationary": true,
+          "confidence": 0.829,
+          "bbox": [
+            2910.8,
+            1473.6,
+            3003.5,
+            1592.6
+          ],
+          "bbox_norm": [
+            0.758,
+            0.6822,
+            0.7822,
+            0.7373
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.83; cam=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0043",
+      "timestamp": "2026-12-22T12:00:08.970000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 8.97,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0044",
+      "timestamp": "2026-12-22T12:00:09.180000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 9.18,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0045",
+      "timestamp": "2026-12-22T12:00:09.380000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 9.38,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1133",
+          "stationary": true,
+          "confidence": 0.802,
+          "bbox": [
+            2956.0,
+            1597.3,
+            3063.0,
+            1734.7
+          ],
+          "bbox_norm": [
+            0.7698,
+            0.7395,
+            0.7977,
+            0.8031
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.80; cam=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0046",
+      "timestamp": "2026-12-22T12:00:09.590000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 9.59,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0047",
+      "timestamp": "2026-12-22T12:00:09.800000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 9.8,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1172",
+          "stationary": true,
+          "confidence": 0.838,
+          "bbox": [
+            2991.7,
+            1694.3,
+            3099.1,
+            1831.6
+          ],
+          "bbox_norm": [
+            0.7791,
+            0.7844,
+            0.807,
+            0.8479
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.84; cam=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0048",
       "timestamp": "2026-12-22T12:00:10.010000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
       "video_offset_s": 10.01,
-      "camera_motion": "moving",
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0011",
-      "timestamp": "2026-12-22T12:00:11.010000+05:30",
+      "frame_id": "clip-bicycle-0049",
+      "timestamp": "2026-12-22T12:00:10.220000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 11.01,
-      "camera_motion": "moving",
+      "video_offset_s": 10.22,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": [
+        {
+          "object_type": "car",
+          "zone": "clip_bicycle",
+          "track_id": "bt-1206",
+          "stationary": true,
+          "confidence": 0.794,
+          "bbox": [
+            3030.2,
+            1786.0,
+            3143.1,
+            1932.1
+          ],
+          "bbox_norm": [
+            0.7891,
+            0.8269,
+            0.8185,
+            0.8945
+          ],
+          "notes": "visdrone-yolov8s(car) conf=0.79; cam=static",
+          "label_source": "detector"
+        }
+      ]
+    },
+    {
+      "frame_id": "clip-bicycle-0050",
+      "timestamp": "2026-12-22T12:00:10.430000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 10.43,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0012",
-      "timestamp": "2026-12-22T12:00:12.010000+05:30",
+      "frame_id": "clip-bicycle-0051",
+      "timestamp": "2026-12-22T12:00:10.640000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 12.01,
-      "camera_motion": "moving",
+      "video_offset_s": 10.64,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0013",
-      "timestamp": "2026-12-22T12:00:13.010000+05:30",
+      "frame_id": "clip-bicycle-0052",
+      "timestamp": "2026-12-22T12:00:10.840000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 13.01,
-      "camera_motion": "moving",
+      "video_offset_s": 10.84,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0014",
-      "timestamp": "2026-12-22T12:00:14.010000+05:30",
+      "frame_id": "clip-bicycle-0053",
+      "timestamp": "2026-12-22T12:00:11.050000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 14.01,
-      "camera_motion": "moving",
+      "video_offset_s": 11.05,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     },
     {
-      "frame_id": "clip-bicycle-0015",
-      "timestamp": "2026-12-22T12:00:15.010000+05:30",
+      "frame_id": "clip-bicycle-0054",
+      "timestamp": "2026-12-22T12:00:11.260000+05:30",
       "camera_id": "clip-bicycle",
       "location": "clip_bicycle",
-      "video_offset_s": 15.01,
-      "camera_motion": "moving",
+      "video_offset_s": 11.26,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0055",
+      "timestamp": "2026-12-22T12:00:11.470000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 11.47,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0056",
+      "timestamp": "2026-12-22T12:00:11.680000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 11.68,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0057",
+      "timestamp": "2026-12-22T12:00:11.890000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 11.89,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0058",
+      "timestamp": "2026-12-22T12:00:12.100000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 12.1,
+      "camera_motion": "static",
+      "telemetry": null,
+      "observations": []
+    },
+    {
+      "frame_id": "clip-bicycle-0059",
+      "timestamp": "2026-12-22T12:00:12.300000+05:30",
+      "camera_id": "clip-bicycle",
+      "location": "clip_bicycle",
+      "video_offset_s": 12.3,
+      "camera_motion": "static",
       "telemetry": null,
       "observations": []
     }
