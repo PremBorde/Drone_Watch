@@ -44,20 +44,20 @@ export default function PropertySchematic({
   const displayObj = observedObjectType || null
 
   return (
-    <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7]">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 px-6 pt-5 pb-3">
-        <div>
-          <h2 className="text-sm font-semibold text-[#1a1d1e]">Site plan</h2>
-          <p className="mt-0.5 text-xs text-[#6e685e]">
-            Illustrative · approximate zones · click any zone or building
-          </p>
+    <div className="rounded-lg border border-[#dbd0bd] bg-[#fafaf7]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ebe3d3] px-3.5 py-2">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <h2 className="text-[12.5px] font-semibold text-[#1a1d1e]">Site plan</h2>
+          <span className="text-[10.5px] text-[#6e685e]">
+            Illustrative · click any zone or building
+          </span>
         </div>
         {isKnownZone && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#dbd0bd] bg-[#f5f1e8] px-2.5 py-0.5 text-xs font-medium text-[#1a1d1e]">
+          <span className="inline-flex items-center gap-1.5 rounded border border-[#dbd0bd] bg-[#f5f1e8] px-2 py-0.5 text-[11px] font-medium text-[#1a1d1e]">
             <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
             {formatZone(normalizedZone)}
             {selectedFrame && (
-              <span className="font-mono text-[11px] text-[#6e685e]">
+              <span className="font-mono text-[10px] text-[#6e685e]">
                 {selectedFrame.frame_id}
               </span>
             )}
@@ -65,31 +65,31 @@ export default function PropertySchematic({
         )}
       </div>
 
-      <div className="px-6 pb-5">
+      <div className="p-2.5">
         {!isKnownZone ? (
-          <div className="flex min-h-[250px] flex-col items-center justify-center rounded-lg border border-dashed border-[#c8bca6] bg-[#f5f1e8]/70 px-6 py-10 text-center">
-            <p className="text-sm font-semibold text-[#1a1d1e]">
+          <div className="flex min-h-[220px] flex-col items-center justify-center rounded-md border border-dashed border-[#c8bca6] bg-[#f5f1e8]/70 px-6 py-8 text-center">
+            <p className="text-[13px] font-semibold text-[#1a1d1e]">
               Location outside site plan
             </p>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#6e685e]">
+            <p className="mt-1 max-w-sm text-[11px] leading-relaxed text-[#6e685e]">
               {normalizedZone
                 ? `“${formatZone(normalizedZone)}” comes from a prerecorded clip or custom input.`
                 : 'Select an incident or click any zone to inspect.'}
             </p>
             {selectedFrame && (
-              <div className="mt-4 max-w-md rounded-lg border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3 text-left text-xs text-[#3a3c3d]">
-                <p className="font-mono text-[11px] font-medium text-[#1b4d3e]">
+              <div className="mt-3 max-w-md rounded-md border border-[#dbd0bd] bg-[#fafaf7] px-3 py-2 text-left text-[11px] text-[#3a3c3d]">
+                <p className="font-mono text-[10px] font-medium text-[#1b4d3e]">
                   {selectedFrame.frame_id}
                 </p>
-                <p className="mt-1 leading-relaxed">{selectedFrame.description}</p>
+                <p className="mt-0.5 leading-relaxed">{selectedFrame.description}</p>
               </div>
             )}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-lg border border-[#dbd0bd] bg-[#f2ede2]">
+          <div className="overflow-hidden rounded-md border border-[#dbd0bd] bg-[#f2ede2]">
             <svg
               viewBox="0 0 720 312"
-              className="block h-auto w-full"
+              className="mx-auto block max-h-[340px] w-full"
               role="img"
               aria-label={`Illustrative property site plan highlighting ${formatZone(normalizedZone)}`}
             >

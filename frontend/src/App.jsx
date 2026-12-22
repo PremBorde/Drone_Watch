@@ -313,28 +313,57 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#f5f1e8] text-[#1a1d1e]">
-        {/* Sticky Compact Horizontal Top Navigation (NO permanent left sidebar) */}
+        {/* Sticky Single-Row Compact Top Navigation (NO permanent left sidebar) */}
         <header className="sticky top-0 z-30 border-b border-[#dbd0bd] bg-[#fafaf7]/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-5">
-            {/* Brand + Source */}
-            <div className="flex items-center gap-2.5">
-              <img src="/dronewatch-logo.svg" alt="DroneWatch AI" className="h-7 w-7 rounded-md" />
-              <span className="text-sm font-semibold tracking-[-0.015em] text-[#1a1d1e]">
-                DroneWatch AI
-              </span>
-              <span className="hidden h-3.5 w-px bg-[#dbd0bd] sm:inline-block" />
-              <span className="hidden rounded-full border border-[#dbd0bd] bg-[#f5f1e8] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#3a3c3d] sm:inline-block">
-                {sourceLabel}
-              </span>
+          <div className="mx-auto flex h-12 max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-4">
+            {/* Brand + inline 4-workspace nav */}
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex shrink-0 items-center gap-2">
+                <img src="/dronewatch-logo.svg" alt="DroneWatch AI" className="h-6 w-6 rounded" />
+                <span className="text-[13px] font-semibold tracking-[-0.015em] text-[#1a1d1e]">
+                  DroneWatch
+                </span>
+                <span className="hidden rounded border border-[#dbd0bd] bg-[#f5f1e8] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#575248] xl:inline-block">
+                  {sourceLabel}
+                </span>
+              </div>
+
+              <span className="hidden h-4 w-px bg-[#dbd0bd] md:inline-block" />
+
+              <nav
+                aria-label="Workspaces"
+                className="flex items-center gap-0.5 overflow-x-auto"
+              >
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon
+                  const active = activePage === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActivePage(item.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
+                        active
+                          ? 'bg-[#1b4d3e] text-[#fafaf7]'
+                          : 'text-[#575248] hover:bg-[#ebe3d3]/70 hover:text-[#1a1d1e]'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span className="hidden sm:inline">{item.label}</span>
+                    </button>
+                  )
+                })}
+              </nav>
             </div>
 
             {/* Global Controls */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <select
                 aria-label="Select scenario"
                 value={selectedScenario}
                 onChange={(e) => handleScenarioChange(e.target.value)}
-                className="max-w-[200px] rounded-md border border-[#dbd0bd] bg-[#f5f1e8] px-2.5 py-1.5 text-xs font-medium text-[#1a1d1e] focus:border-[#1b4d3e] focus:outline-none sm:max-w-[250px]"
+                className="max-w-[155px] rounded-md border border-[#dbd0bd] bg-[#f5f1e8] px-2 py-1 text-[11.5px] font-medium text-[#1a1d1e] focus:border-[#1b4d3e] focus:outline-none md:max-w-[200px]"
               >
                 <option value="">All scenarios ({scenarios.length})</option>
                 {scenarios.map((s) => (
@@ -347,30 +376,31 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIngestOpen(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-[#dbd0bd] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1a1d1e] hover:bg-[#ebe3d3]"
+                className="inline-flex items-center gap-1 rounded-md border border-[#dbd0bd] bg-white px-2 py-1 text-[11.5px] font-medium text-[#1a1d1e] hover:bg-[#ebe3d3]"
+                title="Add scenario"
               >
-                <Plus className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Add scenario</span>
+                <Plus className="h-3 w-3" />
+                <span className="hidden lg:inline">Add</span>
               </button>
 
-              <span className="hidden text-[11px] font-medium text-[#6e685e] md:inline">IST</span>
+              <span className="hidden text-[10px] font-medium text-[#6e685e] xl:inline">IST</span>
 
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setStatusOpen((v) => !v)}
                   aria-label="Backend status"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#dbd0bd] bg-white px-2 py-1.5 text-xs text-[#3a3c3d] hover:bg-[#ebe3d3]"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#dbd0bd] bg-white px-2 py-1 text-[11px] text-[#3a3c3d] hover:bg-[#ebe3d3]"
                 >
                   <span
-                    className={`h-2 w-2 rounded-full ${health ? 'bg-[#16a34a]' : 'bg-red-500'}`}
+                    className={`h-1.5 w-1.5 rounded-full ${health ? 'bg-[#16a34a]' : 'bg-red-500'}`}
                   />
-                  <span className="hidden lg:inline">{health ? 'Online' : 'Offline'}</span>
+                  <span className="hidden xl:inline">{health ? 'Online' : 'Offline'}</span>
                 </button>
                 {statusOpen && (
-                  <div className="absolute right-0 top-9 z-40 w-56 rounded-lg border border-[#dbd0bd] bg-[#fafaf7] p-3 text-xs shadow-lg">
+                  <div className="absolute right-0 top-8 z-40 w-52 rounded-lg border border-[#dbd0bd] bg-[#fafaf7] p-2.5 text-[11px] shadow-lg">
                     <p className="font-semibold text-[#1a1d1e]">System Status</p>
-                    <dl className="mt-2 space-y-1 text-[#6e685e]">
+                    <dl className="mt-1.5 space-y-1 text-[#6e685e]">
                       <div className="flex justify-between">
                         <dt>API</dt>
                         <dd className="font-medium text-[#1b4d3e]">{health ? `v${health.version}` : 'Down'}</dd>
@@ -397,49 +427,22 @@ export default function App() {
                 onClick={() => setRightOpen((v) => !v)}
                 aria-label={rightOpen ? 'Collapse side panel' : 'Expand side panel'}
                 title={rightOpen ? 'Collapse side panel' : 'Expand side panel'}
-                className="inline-flex items-center justify-center rounded-md border border-[#dbd0bd] bg-white p-1.5 text-[#3a3c3d] hover:bg-[#ebe3d3]"
+                className="inline-flex items-center justify-center rounded-md border border-[#dbd0bd] bg-white p-1 text-[#3a3c3d] hover:bg-[#ebe3d3]"
               >
                 {rightOpen ? (
-                  <PanelRightClose className="h-4 w-4" />
+                  <PanelRightClose className="h-3.5 w-3.5" />
                 ) : (
-                  <PanelRightOpen className="h-4 w-4" />
+                  <PanelRightOpen className="h-3.5 w-3.5" />
                 )}
               </button>
             </div>
           </div>
-
-          {/* 4-Workspace Horizontal Tab Bar */}
-          <nav
-            aria-label="Workspaces"
-            className="mx-auto flex max-w-[1600px] gap-1 overflow-x-auto border-t border-[#ebe3d3] px-4 sm:px-5"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon
-              const active = activePage === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActivePage(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition ${
-                    active
-                      ? 'border-[#1b4d3e] text-[#1b4d3e]'
-                      : 'border-transparent text-[#6e685e] hover:border-[#c8bca6] hover:text-[#1a1d1e]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
-                </button>
-              )
-            })}
-          </nav>
         </header>
 
         {/* Main Workspace + Collapsible Right-Side Contextual Panel */}
-        <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-3 py-3 sm:px-4 lg:flex-row">
           {/* Central Workspace */}
-          <main className="min-w-0 flex-1 space-y-4">
+          <main className="min-w-0 flex-1 space-y-3">
             {ingestNotice && (
               <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900">
                 <span>
@@ -480,38 +483,38 @@ export default function App() {
               </div>
             ) : activePage === 'overview' ? (
               <>
-                {/* Compact Operational Metrics Strip */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
-                    <p className="text-[11px] font-medium text-[#6e685e]">Indexed frames</p>
-                    <p className="mt-0.5 tabular-nums text-xl font-semibold text-[#1a1d1e]">
+                {/* Compact Single-Row Hairline Metrics Bar */}
+                <div className="grid grid-cols-2 divide-y divide-[#ebe3d3] rounded-lg border border-[#dbd0bd] bg-[#fafaf7] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                  <div className="flex items-baseline justify-between gap-2 px-3 py-2">
+                    <span className="text-[11px] font-medium text-[#6e685e]">Indexed frames</span>
+                    <span className="tabular-nums text-[15px] font-semibold text-[#1a1d1e]">
                       {totalIndexedFrames}
-                    </p>
+                    </span>
                   </div>
-                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
-                    <p className="text-[11px] font-medium text-[#6e685e]">Tracked events</p>
-                    <p className="mt-0.5 tabular-nums text-xl font-semibold text-[#1a1d1e]">
+                  <div className="flex items-baseline justify-between gap-2 px-3 py-2">
+                    <span className="text-[11px] font-medium text-[#6e685e]">Tracked events</span>
+                    <span className="tabular-nums text-[15px] font-semibold text-[#1a1d1e]">
                       {workspaceData.events.length}
-                    </p>
+                    </span>
                   </div>
-                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
-                    <p className="text-[11px] font-medium text-[#6e685e]">Security alerts</p>
-                    <p
-                      className={`mt-0.5 tabular-nums text-xl font-semibold ${
+                  <div className="flex items-baseline justify-between gap-2 px-3 py-2">
+                    <span className="text-[11px] font-medium text-[#6e685e]">Security alerts</span>
+                    <span
+                      className={`tabular-nums text-[15px] font-semibold ${
                         sortedAlerts.length > 0 ? 'text-red-700' : 'text-[#1b4d3e]'
                       }`}
                     >
                       {sortedAlerts.length}
-                    </p>
+                    </span>
                   </div>
-                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
-                    <p className="text-[11px] font-medium text-[#6e685e]">Active source</p>
-                    <p className="mt-0.5 truncate text-sm font-semibold text-[#1b4d3e]">
+                  <div className="flex items-baseline justify-between gap-2 px-3 py-2">
+                    <span className="text-[11px] font-medium text-[#6e685e]">Source</span>
+                    <span className="truncate text-[12px] font-semibold text-[#1b4d3e]">
                       {sourceLabel}
-                    </p>
-                    <p className="truncate text-[10px] text-[#6e685e]">
-                      {activeScenarioObj ? activeScenarioObj.scenario_id : `${scenarios.length} scenarios`}
-                    </p>
+                      {!activeScenarioObj && (
+                        <span className="ml-1 font-normal text-[#6e685e]">· {scenarios.length}</span>
+                      )}
+                    </span>
                   </div>
                 </div>
 
@@ -584,44 +587,44 @@ export default function App() {
           {rightOpen && (
             <aside
               aria-label="Contextual panel"
-              className="flex w-full shrink-0 flex-col overflow-hidden rounded-xl border border-[#dbd0bd] bg-[#fafaf7] lg:sticky lg:top-[104px] lg:h-[calc(100vh-120px)] lg:w-[390px]"
+              className="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#dbd0bd] bg-[#fafaf7] lg:sticky lg:top-[60px] lg:h-[calc(100vh-72px)] lg:w-[340px]"
             >
               {/* Panel tabs */}
-              <div className="grid grid-cols-3 border-b border-[#ebe3d3] bg-[#f5f1e8]/70 text-xs font-medium">
+              <div className="grid grid-cols-3 border-b border-[#ebe3d3] bg-[#f5f1e8]/70 text-[11px] font-medium">
                 <button
                   type="button"
                   onClick={() => setRightTab('incidents')}
-                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2.5 transition ${
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2 transition ${
                     rightTab === 'incidents'
                       ? 'border-[#1b4d3e] bg-[#fafaf7] text-[#1b4d3e]'
                       : 'border-transparent text-[#6e685e] hover:text-[#1a1d1e]'
                   }`}
                 >
-                  <ShieldAlert className="h-3.5 w-3.5" />
+                  <ShieldAlert className="h-3 w-3" />
                   Incidents ({sortedAlerts.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setRightTab('evidence')}
-                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2.5 transition ${
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2 transition ${
                     rightTab === 'evidence'
                       ? 'border-[#1b4d3e] bg-[#fafaf7] text-[#1b4d3e]'
                       : 'border-transparent text-[#6e685e] hover:text-[#1a1d1e]'
                   }`}
                 >
-                  <Activity className="h-3.5 w-3.5" />
+                  <Activity className="h-3 w-3" />
                   Evidence
                 </button>
                 <button
                   type="button"
                   onClick={() => setRightTab('analyst')}
-                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2.5 transition ${
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2 transition ${
                     rightTab === 'analyst'
                       ? 'border-[#1b4d3e] bg-[#fafaf7] text-[#1b4d3e]'
                       : 'border-transparent text-[#6e685e] hover:text-[#1a1d1e]'
                   }`}
                 >
-                  <Bot className="h-3.5 w-3.5" />
+                  <Bot className="h-3 w-3" />
                   Analyst
                 </button>
               </div>
@@ -662,20 +665,20 @@ export default function App() {
                         return (
                           <li
                             key={al.alert_id}
-                            className={`border-l-4 p-4 ${
+                            className={`border-l-3 p-3 ${
                               isCrit ? 'border-l-red-600' : 'border-l-amber-500'
                             } ${isSel ? 'bg-[#f5f1e8]/60' : 'bg-[#fafaf7]'}`}
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedZoneOverride(null)
-                                  setSelectedAlertId(al.alert_id)
-                                  setSelectedEventId(al.event_id)
-                                }}
-                                className="text-left"
-                              >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedZoneOverride(null)
+                                setSelectedAlertId(al.alert_id)
+                                setSelectedEventId(al.event_id)
+                              }}
+                              className="w-full text-left"
+                            >
+                              <div className="flex items-center justify-between gap-2">
                                 <span
                                   className={`text-[10px] font-bold uppercase tracking-wide ${
                                     isCrit ? 'text-red-700' : 'text-amber-700'
@@ -683,41 +686,38 @@ export default function App() {
                                 >
                                   {al.severity}
                                 </span>
-                                <h3 className="text-sm font-semibold text-[#1a1d1e]">
-                                  {formatIncidentTitle(al)}
-                                </h3>
-                                <p className="mt-0.5 tabular-nums text-[11px] text-[#6e685e]">
-                                  {formatZone(al.zone)} · {formatIst(al.triggered_at)} IST
-                                </p>
-                              </button>
+                                <span className="font-mono text-[10px] text-[#6e685e]">
+                                  {al.triggered_frame_id}
+                                </span>
+                              </div>
+                              <h3 className="mt-0.5 text-[13px] font-semibold leading-tight text-[#1a1d1e]">
+                                {formatIncidentTitle(al)}
+                              </h3>
+                              <p className="mt-0.5 tabular-nums text-[10.5px] text-[#6e685e]">
+                                {formatZone(al.zone)} · {formatIst(al.triggered_at)} IST
+                              </p>
+                            </button>
+
+                            <div className="mt-2 flex items-center gap-3 border-y border-[#ebe3d3] py-1 text-[10.5px] tabular-nums text-[#575248]">
+                              <span>
+                                Trigger <strong className="text-[#1a1d1e]">{Math.round(al.dwell_seconds)}s</strong>
+                              </span>
+                              <span>
+                                Rule <strong className="text-[#1a1d1e]">{al.threshold_seconds}s</strong>
+                              </span>
+                              <span>
+                                Visit{' '}
+                                <strong className="text-[#1a1d1e]">
+                                  {linkedEv ? formatDuration(linkedEv.observed_dwell_seconds) : '—'}
+                                </strong>
+                              </span>
                             </div>
 
-                            <dl className="mt-2.5 grid grid-cols-3 gap-2 rounded-md border border-[#ebe3d3] bg-white p-2 text-[11px] tabular-nums">
-                              <div>
-                                <dt className="text-[#6e685e]">Trigger</dt>
-                                <dd className="font-semibold text-[#1a1d1e]">
-                                  {Math.round(al.dwell_seconds)}s
-                                </dd>
-                              </div>
-                              <div>
-                                <dt className="text-[#6e685e]">Rule</dt>
-                                <dd className="font-semibold text-[#1a1d1e]">
-                                  {al.threshold_seconds}s
-                                </dd>
-                              </div>
-                              <div>
-                                <dt className="text-[#6e685e]">Visit</dt>
-                                <dd className="font-semibold text-[#1a1d1e]">
-                                  {linkedEv ? formatDuration(linkedEv.observed_dwell_seconds) : '—'}
-                                </dd>
-                              </div>
-                            </dl>
-
-                            <p className="mt-2.5 rounded-md border border-[#cbe0d7] bg-[#e6f0ec]/70 px-2.5 py-2 text-xs leading-relaxed text-[#143a2e]">
-                              <strong>Action:</strong> {al.recommendation}
+                            <p className="mt-2 rounded border border-[#cbe0d7] bg-[#e6f0ec]/60 px-2 py-1.5 text-[11px] leading-snug text-[#143a2e]">
+                              {al.recommendation}
                             </p>
 
-                            <div className="mt-2.5 flex items-center justify-between gap-2">
+                            <div className="mt-2 flex items-center justify-end">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -726,13 +726,10 @@ export default function App() {
                                   setSelectedEventId(al.event_id)
                                   handleInspectFrame(al.scenario_id, al.triggered_frame_id, al)
                                 }}
-                                className="rounded-md bg-[#1b4d3e] px-3 py-1.5 text-xs font-medium text-[#fafaf7] hover:bg-[#143a2e]"
+                                className="rounded bg-[#1b4d3e] px-2.5 py-1 text-[11px] font-medium text-[#fafaf7] hover:bg-[#143a2e]"
                               >
                                 View evidence
                               </button>
-                              <span className="font-mono text-[10px] text-[#6e685e]">
-                                {al.triggered_frame_id}
-                              </span>
                             </div>
                           </li>
                         )

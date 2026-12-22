@@ -43,23 +43,23 @@ export default function InteractiveTimeline({
   const plotted = filtered.slice(0, 80)
 
   return (
-    <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-5 py-4">
+    <div className="rounded-lg border border-[#dbd0bd] bg-[#fafaf7] px-3.5 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-semibold text-[#1a1d1e]">Interactive timeline</h3>
-          <span className="tabular-nums text-[11px] text-[#6e685e]">
+          <h3 className="text-[12.5px] font-semibold text-[#1a1d1e]">Timeline</h3>
+          <span className="tabular-nums text-[10.5px] text-[#6e685e]">
             {filtered.length} event{filtered.length === 1 ? '' : 's'}
-            {isMixed ? ' · chronological across scenarios' : ''}
+            {isMixed ? ' · across scenarios' : ''}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1">
           {objectClasses.slice(0, 6).map((cls) => (
             <button
               key={cls}
               type="button"
               onClick={() => setClassFilter(cls)}
-              className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize transition ${
+              className={`rounded border px-1.5 py-0.5 text-[10.5px] font-medium capitalize transition ${
                 classFilter === cls
                   ? 'border-[#1b4d3e] bg-[#1b4d3e] text-[#fafaf7]'
                   : 'border-[#dbd0bd] bg-white text-[#6e685e] hover:border-[#b8ab95] hover:text-[#1a1d1e]'
@@ -71,7 +71,7 @@ export default function InteractiveTimeline({
           <button
             type="button"
             onClick={() => setAlertsOnly((v) => !v)}
-            className={`rounded-full border px-2 py-0.5 text-[11px] font-medium transition ${
+            className={`rounded border px-1.5 py-0.5 text-[10.5px] font-medium transition ${
               alertsOnly
                 ? 'border-red-700 bg-red-700 text-white'
                 : 'border-[#dbd0bd] bg-white text-[#6e685e] hover:text-[#1a1d1e]'
@@ -83,11 +83,11 @@ export default function InteractiveTimeline({
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-3 text-xs text-[#6e685e]">No events match the selected timeline filters.</p>
+        <p className="mt-2 text-[11px] text-[#6e685e]">No events match the selected timeline filters.</p>
       ) : (
         <>
           {/* Horizontal marker track */}
-          <div className="relative mt-4 h-10 rounded-lg border border-[#ebe3d3] bg-[#f5f1e8] px-3">
+          <div className="relative mt-2.5 h-8 rounded-md border border-[#ebe3d3] bg-[#f5f1e8] px-3">
             <div className="absolute left-3 right-3 top-1/2 h-px -translate-y-1/2 bg-[#c8bca6]" />
 
             {playbackFraction !== null && !isMixed && (
