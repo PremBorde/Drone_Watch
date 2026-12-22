@@ -1,13 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, ArrowUpRight, Bot, FileText, RotateCcw } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Bot, FileText, Maximize2, RotateCcw } from 'lucide-react'
 import { askAnalyst, fetchSummary } from '../api.js'
 
-const SUGGESTED_PROMPTS = [
+const DEFAULT_PROMPTS = [
   'Did the blue Ford F150 enter twice?',
   'Summarize the midnight alert.',
   'Was the emergency exit blocked?',
 ]
+
+function getSuggestedPrompts(scenarioId) {
+  if (!scenarioId) return DEFAULT_PROMPTS
+  if (scenarioId === 'sim-blue-f150-twice') {
+    return [
+      'Did the blue Ford F150 enter twice?',
+      'When was the second visit?',
+      'Show me the evidence for that visit.',
+    ]
+  }
+  if (scenarioId === 'sim-midnight-loitering') {
+    return [
+      'Why does the midnight loitering scenario trigger an alert?',
+      'What frame triggered the alert?',
+      'What security rules are currently implemented?',
+    ]
+  }
+  if (scenarioId === 'sim-blocked-exit') {
+    return [
+      'Why does the blocked emergency exit scenario trigger an alert?',
+      'Was any vehicle just passing through?',
+      'Show me the trigger frame evidence.',
+    ]
+  }
+  if (scenarioId.startsWith('clip-')) {
+    return [
+      'What security rules are currently implemented?',
+      'Why did this clip trigger zero alerts?',
+      'Does the system detect unauthorized intrusion?',
+    ]
+  }
+  return DEFAULT_PROMPTS
+}
 
 function renderInline(text, keyPrefix) {
   const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g)
@@ -84,19 +117,41 @@ function SafeMarkdown({ text }) {
   return <div className="min-w-0 max-w-full overflow-hidden break-words">{blocks}</div>
 }
 
-export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFrame }) {
-  const [question, setQuestion] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [messages, setMessages] = useState([])
+export default function AnalystPanel({
+  selectedScenario,
+  aiConfigured,
+  onCiteFrame,
+  messages: controlledMessages,
+  onPushMessage,
+  onClear,
+  question: controlledQuestion,
+  setQuestion: controlledSetQuestion,
+  busy: controlledBusy,
+  setBusy: controlledSetBusy,
+  variant = 'compact',
+  onExpand,
+}) {
+  const [localQuestion, setLocalQuestion] = useState('')
+  const [localBusy, setLocalBusy] = useState(false)
+  const [localMessages, setLocalMessages] = useState([])
   const [activeScenarioKey, setActiveScenarioKey] = useState(selectedScenario || '')
   const endRef = useRef(null)
   const idRef = useRef(0)
 
+  const isControlled = Array.isArray(controlledMessages) && typeof onPushMessage === 'function'
+  const messages = isControlled ? controlledMessages : localMessages
+  const question = typeof controlledQuestion === 'string' ? controlledQuestion : localQuestion
+  const setQuestion = controlledSetQuestion || setLocalQuestion
+  const busy = typeof controlledBusy === 'boolean' ? controlledBusy : localBusy
+  const setBusy = controlledSetBusy || setLocalBusy
+  const isWorkspace = variant === 'workspace'
+  const prompts = getSuggestedPrompts(selectedScenario)
+
   const currentScenarioKey = selectedScenario || ''
-  if (currentScenarioKey !== activeScenarioKey) {
+  if (!isControlled && currentScenarioKey !== activeScenarioKey) {
     setActiveScenarioKey(currentScenarioKey)
-    setMessages([])
-    setQuestion('')
+    setLocalMessages([])
+    setLocalQuestion('')
   }
 
   useEffect(() => {
@@ -104,8 +159,21 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
   }, [messages, busy])
 
   function pushMessage(msg) {
+    if (isControlled) {
+      onPushMessage(msg)
+      return
+    }
     idRef.current += 1
-    setMessages((prev) => [...prev, { id: idRef.current, ...msg }])
+    setLocalMessages((prev) => [...prev, { id: idRef.current, ...msg }])
+  }
+
+  function handleClear() {
+    if (onClear) {
+      onClear()
+      return
+    }
+    setLocalMessages([])
+    setLocalQuestion('')
   }
 
   async function handleSummarize() {
@@ -171,26 +239,36 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
 
   return (
     <section
-      id="analyst-section"
+      id={isWorkspace ? 'analyst-workspace-panel' : 'analyst-section'}
       aria-label="Ask the analyst"
-      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#dbd0bd] bg-[#fafaf7]"
+      className={`flex min-w-0 flex-col overflow-hidden rounded-lg border border-[#dbd0bd] bg-[#fafaf7] ${
+        isWorkspace ? 'h-full' : ''
+      }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#ebe3d3] px-5 py-3.5">
+      <div
+        className={`flex items-center justify-between gap-2 border-b border-[#ebe3d3] ${
+          isWorkspace ? 'px-5 py-3' : 'px-3.5 py-2.5'
+        }`}
+      >
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1b4d3e] text-[#fafaf7]">
-            <Bot className="h-4 w-4" />
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1b4d3e] text-[#fafaf7]">
+            <Bot className="h-3.5 w-3.5" />
           </span>
           <div>
             <div className="flex items-center gap-1.5">
-              <h2 className="text-sm font-semibold leading-tight text-[#1a1d1e]">Analyst</h2>
+              <h2 className="text-[13px] font-semibold leading-tight text-[#1a1d1e]">
+                {isWorkspace ? 'AI Security Analyst' : 'Analyst'}
+              </h2>
               <span
                 className={`h-1.5 w-1.5 rounded-full ${aiConfigured ? 'bg-[#16a34a]' : 'bg-[#c8bca6]'}`}
                 title={aiConfigured ? 'Gemini connected' : 'Fallback mode'}
               />
             </div>
-            <p className="text-[11px] text-[#6e685e]">
-              {aiConfigured ? 'Read-only · cites frames' : 'Fallback mode · read-only'}
+            <p className="text-[10.5px] text-[#6e685e]">
+              {aiConfigured
+                ? 'Read-only · cites frames & live rules'
+                : 'Fallback mode · read-only'}
             </p>
           </div>
         </div>
@@ -200,19 +278,30 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
             type="button"
             onClick={handleSummarize}
             disabled={busy}
-            className="inline-flex items-center gap-1 rounded-full border border-[#dbd0bd] bg-[#f5f1e8] px-2.5 py-1 text-[11px] font-medium text-[#1a1d1e] hover:bg-[#ebe3d3] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-md border border-[#dbd0bd] bg-[#f5f1e8] px-2 py-1 text-[11px] font-medium text-[#1a1d1e] hover:bg-[#ebe3d3] disabled:opacity-40"
           >
             <FileText className="h-3 w-3 text-[#1b4d3e]" />
             Summary
           </button>
+          {!isWorkspace && onExpand && (
+            <button
+              type="button"
+              onClick={onExpand}
+              aria-label="Expand AI Analyst workspace"
+              title="Open full AI Analyst workspace"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-[#dbd0bd] bg-white text-[#575248] hover:bg-[#ebe3d3] hover:text-[#1b4d3e]"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+            </button>
+          )}
           {messages.length > 0 && (
             <button
               type="button"
-              onClick={() => setMessages([])}
+              onClick={handleClear}
               disabled={busy}
-              aria-label="Clear conversation"
-              title="Clear conversation"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#6e685e] hover:bg-[#ebe3d3] hover:text-[#1a1d1e] disabled:opacity-40"
+              aria-label="New conversation"
+              title="New conversation"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-[#6e685e] hover:bg-[#ebe3d3] hover:text-[#1a1d1e] disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -221,21 +310,26 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
       </div>
 
       {/* Chat Thread Body */}
-      <div className="min-h-[190px] max-h-[340px] flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div
+        className={`flex-1 space-y-3 overflow-y-auto ${
+          isWorkspace ? 'px-5 py-5' : 'min-h-[190px] max-h-[340px] px-3.5 py-3'
+        }`}
+      >
+        <div className={isWorkspace ? 'mx-auto w-full max-w-3xl space-y-3' : 'space-y-3'}>
         {messages.length === 0 ? (
-          <div className="flex h-full flex-col justify-between gap-3">
+          <div className="flex h-full flex-col justify-between gap-4">
             <div className="flex items-start gap-2.5">
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6f0ec] text-[#1b4d3e]">
                 <Bot className="h-3.5 w-3.5" />
               </span>
-              <div className="rounded-2xl rounded-tl-sm border border-[#ebe3d3] bg-[#f5f1e8] px-3.5 py-2.5 text-xs leading-relaxed text-[#3a3c3d]">
-                Ask me about vehicle visits, alerts, or frame evidence. Every claim links back to
-                an indexed frame ID.
+              <div className="rounded-xl rounded-tl-sm border border-[#ebe3d3] bg-[#f5f1e8] px-3.5 py-2.5 text-xs leading-relaxed text-[#3a3c3d]">
+                Ask me about vehicle visits, deterministic security rules, alerts, or frame
+                evidence. Every factual claim cites indexed frame IDs.
               </div>
             </div>
 
-            <div className="space-y-1.5 pl-8">
-              {SUGGESTED_PROMPTS.map((prompt) => (
+            <div className={isWorkspace ? 'grid gap-2 pl-8 sm:grid-cols-2' : 'space-y-1.5 pl-8'}>
+              {prompts.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
@@ -277,7 +371,7 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6f0ec] text-[#1b4d3e]">
                       <Bot className="h-3.5 w-3.5" />
                     </span>
-                    <div className="min-w-0 max-w-[88%] space-y-2">
+                    <div className="min-w-0 max-w-[88%] space-y-1.5">
                       <div className="rounded-2xl rounded-tl-sm border border-[#dbd0bd] bg-[#f5f1e8] px-3.5 py-2.5 text-xs text-[#1a1d1e]">
                         <SafeMarkdown text={m.text} />
                       </div>
@@ -323,6 +417,7 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
         )}
 
         <div ref={endRef} />
+        </div>
       </div>
 
       {/* Anchored Composer */}
@@ -333,12 +428,16 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
         }}
         className="border-t border-[#ebe3d3] bg-[#fafaf7] p-3"
       >
-        <div className="flex items-center gap-2 rounded-full border border-[#dbd0bd] bg-white py-1.5 pl-4 pr-1.5 focus-within:border-[#1b4d3e]">
-          <label htmlFor="analyst-question" className="sr-only">
+        <div
+          className={`flex items-center gap-2 rounded-full border border-[#dbd0bd] bg-white py-1.5 pl-4 pr-1.5 focus-within:border-[#1b4d3e] ${
+            isWorkspace ? 'mx-auto max-w-3xl' : ''
+          }`}
+        >
+          <label htmlFor={isWorkspace ? 'analyst-ws-question' : 'analyst-question'} className="sr-only">
             Ask a question
           </label>
           <input
-            id="analyst-question"
+            id={isWorkspace ? 'analyst-ws-question' : 'analyst-question'}
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}

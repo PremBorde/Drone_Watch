@@ -48,7 +48,7 @@ A docked drone patrols a fixed property daily, indexes telemetry and video frame
 | **Frame-by-frame ingestion** | Processes telemetry and frame observations sequentially in timestamp order. Stores every frame—including empty frames—with idempotent duplicate prevention. |
 | **Session & event tracking** | Groups continuous object presence per visitor/vehicle session. A presence gap `> 3 s` closes the visit; exit and re-entry create a new event. |
 | **Deterministic alerts** | Configurable rules raise alerts once per incident on the exact triggering frame (loitering `≥ 60 s`, blocked emergency exit `≥ 30 s` stationary) with concrete action recommendations. |
-| **4-workspace Command Center** | Single-row horizontal top navigation: **Overview**, **Video Intelligence**, **Investigations**, and **Simulation Lab**, plus a collapsible right panel (**Incidents**, **Evidence**, **Analyst**). |
+| **5-workspace Command Center** | Single-row horizontal top navigation: **Overview**, **Video Intelligence**, **Investigations**, **Simulation Lab**, and **AI Analyst**, plus a collapsible right panel (**Incidents**, **Evidence**, **Quick Analyst**). |
 | **Threshold replay (differentiator)** | Adjust loitering, blocked-exit, and presence-gap thresholds and replay the exact same stored frames to compare baseline vs. experimental alerts. |
 | **Combined evidence search** | Parameterized SQL search by free text, object class, zone, scenario, source, and IST start/end timestamps with real pagination (`total_frames`, `offset`, `limit`). |
 | **Real-clip CV pipeline (local)** | Preprocessed 5 real clips via OpenCV + YOLO + ByteTrack (`backend/data/prerecorded/*.json`), keeping heavy CV libraries and raw videos out of Docker/Render. |
@@ -64,6 +64,7 @@ A docked drone patrols a fixed property daily, indexes telemetry and video frame
    - **Public Render mode:** Honestly falls back to the lightweight normalized bounding-box replay canvas (raw MP4s are excluded pending redistribution licensing confirmation).
 3. **Investigations** — Combined SQL search across all scenarios, quick reviewer queries (e.g., *Truck visits*, *Midnight gate loitering*, *Emergency exit*), `Events` and `Frames` tabs, 50-row pagination, and shared tracking-uncertainty explanations.
 4. **Simulation Lab** — Interactive loitering, blocked-exit, and presence-gap sliders with side-by-side baseline vs. experimental alert diffs, plus inline custom JSON scenario ingestion (observations only—prewritten alerts are rejected with `422`).
+5. **AI Analyst** — Dedicated two-column investigation workspace (~70% conversation / ~30% live evidence inspector with real `bbox_norm` or local annotated JPEG preview, telemetry, observations, Prev/Next, and `Video` jump). Shares exact conversation state, selected scenario, and evidence selection with the compact Quick Analyst tab inside the right contextual panel.
 
 ---
 

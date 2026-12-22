@@ -143,3 +143,12 @@ This log records only what actually happened during development: prompts, output
   - `backend/app/rules/engine.py`: added `get_implemented_security_rules()` deriving live definitions, thresholds, `VEHICLE_TYPES`, and `EMERGENCY_EXIT_ZONES` directly from the rule engine module constants (single source of truth).
   - `backend/app/agent/analyst.py`: added 4th read-only tool `get_security_rules(scenario_id=None)` computing per-scenario applicability from indexed SQLite events, and updated `SYSTEM_PROMPT` to distinguish implemented rules, scenario applicability, triggered alerts, and unsupported rules — forbidding `alerts_count == 0` from being interpreted as zero rules or safe activity.
   - `backend/tests/test_milestone5.py`: added offline regression tests covering all 6 grounding questions (zero Gemini API calls consumed).
+
+## Entry 16 — Dedicated AI Analyst Workspace (2026-12-22)
+- **Changes made (frontend-only, zero backend changes):**
+  - Added `AI Analyst` as the 5th top-nav workspace tab in `frontend/src/App.jsx`.
+  - Lifted shared conversation state (`analystMessages`, `analystQuestion`, `analystBusy`) into `App.jsx` so switching between the compact **Quick Analyst** panel and the dedicated **AI Analyst** workspace preserves history, avoids duplicates, and resets cleanly on `selectedScenario` change.
+  - Created `frontend/src/components/AnalystWorkspace.jsx` (~70% conversation / ~30% live evidence inspector with real `bbox_norm` SVG or local annotated JPEG preview, observation list, telemetry, Prev/Next related frames, and `Video` button jumping to Video Intelligence).
+  - Enhanced `frontend/src/components/AnalystPanel.jsx` with controlled props, `variant="workspace" | "compact"`, scenario-specific suggested prompts, and an `Expand` button in the compact panel.
+- **Verification:** `npm --prefix frontend run lint` (0 errors, 0 warnings), `npm --prefix frontend run build` (`vite v8.4.5`, `1.84s`), `ruff check backend` (`All checks passed!`), `pytest backend` verified passing.
+- **Honest limitation:** Automated browser screenshots could not be captured because Chrome remote debugging (`DevToolsActivePort`) is disabled locally.

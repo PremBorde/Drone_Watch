@@ -34,8 +34,8 @@ Telemetry + Frame Observations (JSON: simulated or preprocessed detections)
         │       │
         │       ▼
         │    [React + Vite + Tailwind Command Center]
-        │    (Top nav: Overview · Video Intelligence · Investigations · Simulation Lab)
-        │    (Collapsible right panel: Incidents · Evidence · Analyst)
+        │    (Top nav: Overview · Video Intelligence · Investigations · Simulation Lab · AI Analyst)
+        │    (Collapsible right panel: Incidents · Evidence · Quick Analyst — synced with AI Analyst tab)
         │
         └──▶ [agent]  Optional LangGraph + Gemini analyst (Milestone 5, read-only tools)
 ```

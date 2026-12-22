@@ -25,6 +25,7 @@ import {
   searchData,
 } from './api.js'
 import AnalystPanel from './components/AnalystPanel.jsx'
+import AnalystWorkspace from './components/AnalystWorkspace.jsx'
 import IngestModal from './components/IngestModal.jsx'
 import InteractiveTimeline from './components/InteractiveTimeline.jsx'
 import InvestigationsView from './components/InvestigationsView.jsx'
@@ -45,6 +46,7 @@ const NAV_ITEMS = [
   { id: 'video', label: 'Video Intelligence', icon: Film },
   { id: 'investigations', label: 'Investigations', icon: Search },
   { id: 'simulation', label: 'Simulation Lab', icon: FlaskConical },
+  { id: 'analyst', label: 'AI Analyst', icon: Bot },
 ]
 
 export default function App() {
@@ -80,6 +82,23 @@ export default function App() {
   // Add scenario modal
   const [ingestOpen, setIngestOpen] = useState(false)
   const [ingestNotice, setIngestNotice] = useState(null)
+
+  // Shared AI Analyst conversation state (synced between Quick Analyst & AI Analyst workspace)
+  const [analystMessages, setAnalystMessages] = useState([])
+  const [analystQuestion, setAnalystQuestion] = useState('')
+  const [analystBusy, setAnalystBusy] = useState(false)
+  const analystMsgIdRef = useRef(0)
+
+  const handlePushAnalystMessage = useCallback((msg) => {
+    analystMsgIdRef.current += 1
+    const nextId = analystMsgIdRef.current
+    setAnalystMessages((prev) => [...prev, { id: nextId, ...msg }])
+  }, [])
+
+  const handleClearAnalyst = useCallback(() => {
+    setAnalystMessages([])
+    setAnalystQuestion('')
+  }, [])
 
   const reqRef = useRef(0)
 
@@ -155,6 +174,8 @@ export default function App() {
 
   async function handleScenarioChange(nextScenario) {
     setSelectedScenario(nextScenario)
+    setAnalystMessages([])
+    setAnalystQuestion('')
     setReplayResult(null)
     setReplayError(null)
     setError(null)
@@ -166,8 +187,10 @@ export default function App() {
   }
 
   async function handleInspectFrame(scenarioId, frameId, alertObj = null) {
-    setRightOpen(true)
-    setRightTab('evidence')
+    if (activePage !== 'analyst') {
+      setRightOpen(true)
+      setRightTab('evidence')
+    }
     setEvidenceTarget({ scenarioId, frameId, alert: alertObj })
     setEvidenceLoading(true)
     setEvidenceError(null)
@@ -425,9 +448,16 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setRightOpen((v) => !v)}
+                disabled={activePage === 'analyst'}
                 aria-label={rightOpen ? 'Collapse side panel' : 'Expand side panel'}
-                title={rightOpen ? 'Collapse side panel' : 'Expand side panel'}
-                className="inline-flex items-center justify-center rounded-md border border-[#dbd0bd] bg-white p-1 text-[#3a3c3d] hover:bg-[#ebe3d3]"
+                title={
+                  activePage === 'analyst'
+                    ? 'Evidence panel is built into AI Analyst'
+                    : rightOpen
+                      ? 'Collapse side panel'
+                      : 'Expand side panel'
+                }
+                className="inline-flex items-center justify-center rounded-md border border-[#dbd0bd] bg-white p-1 text-[#3a3c3d] hover:bg-[#ebe3d3] disabled:opacity-40"
               >
                 {rightOpen ? (
                   <PanelRightClose className="h-3.5 w-3.5" />
@@ -571,6 +601,30 @@ export default function App() {
                 onSelectScenario={handleScenarioChange}
                 onInspectFrame={handleInspectFrame}
               />
+            ) : activePage === 'analyst' ? (
+              <AnalystWorkspace
+                selectedScenario={selectedScenario}
+                aiConfigured={Boolean(health?.ai_configured)}
+                messages={analystMessages}
+                onPushMessage={handlePushAnalystMessage}
+                onClear={handleClearAnalyst}
+                question={analystQuestion}
+                setQuestion={setAnalystQuestion}
+                busy={analystBusy}
+                setBusy={setAnalystBusy}
+                onCiteFrame={handleCiteFrame}
+                evidenceFrame={evFrame}
+                evidenceFrames={evidenceFrames}
+                evidenceIdx={evFrameIdx}
+                evidenceLoading={evidenceLoading}
+                evidenceError={evidenceError}
+                evidenceAlert={evidenceTarget.alert}
+                onInspectFrame={handleInspectFrame}
+                onOpenVideoIntelligence={(scId) => {
+                  if (scId && scId !== selectedScenario) handleScenarioChange(scId)
+                  setActivePage('video')
+                }}
+              />
             ) : (
               <SimulationLabView
                 scenarios={scenarios}
@@ -593,7 +647,7 @@ export default function App() {
           </main>
 
           {/* Collapsible Right-Side Contextual Panel: Incidents / Evidence / AI Analyst */}
-          {rightOpen && (
+          {rightOpen && activePage !== 'analyst' && (
             <aside
               aria-label="Contextual panel"
               className="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#dbd0bd] bg-[#fafaf7] lg:sticky lg:top-[60px] lg:h-[calc(100vh-72px)] lg:w-[360px]"
@@ -874,7 +928,15 @@ export default function App() {
                     <AnalystPanel
                       selectedScenario={selectedScenario}
                       aiConfigured={Boolean(health?.ai_configured)}
+                      messages={analystMessages}
+                      onPushMessage={handlePushAnalystMessage}
+                      onClear={handleClearAnalyst}
+                      question={analystQuestion}
+                      setQuestion={setAnalystQuestion}
+                      busy={analystBusy}
+                      setBusy={setAnalystBusy}
                       onCiteFrame={handleCiteFrame}
+                      onExpand={() => setActivePage('analyst')}
                     />
                   </div>
                 )}
