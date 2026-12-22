@@ -38,6 +38,10 @@ See [spec_and_architecture.md](spec_and_architecture.md) for the short feature s
   - `npm run lint` — passed with 0 errors (fixed React 19 `react-hooks/set-state-in-effect` rule by placing async init inside `useEffect`).
   - `npm run build` — succeeded (`vite v8.4.5`, 832 ms).
   - Backend `ruff check .` + `pytest` — `8 passed, 1 warning in 13.01s`.
+- **Milestone 5 (verified 2026-12-22):**
+  - `npm run lint` — 0 errors; `npm run build` — `vite v8.4.5` in 198 ms.
+  - `ruff check .` — All checks passed.
+  - `pytest` — **`11 passed in 8.73s`**, adding tests for all 3 read-only LangGraph tools, tool-calling loop with verified `frame_id` citation extraction (mocked offline), graceful fallback when `GEMINI_API_KEY` is unset, `429` rate limit, and deterministic search remaining unaffected.
 
 ## 6. Results & Experiments
 See [experiments.md](experiments.md) for the full measured tables (**simulated**, hand-labelled):

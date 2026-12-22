@@ -6,6 +6,7 @@ import {
   replayWithThresholds,
   searchData,
 } from './api.js'
+import AnalystPanel from './components/AnalystPanel.jsx'
 import IngestModal from './components/IngestModal.jsx'
 import ReplayPanel from './components/ReplayPanel.jsx'
 
@@ -184,9 +185,9 @@ export default function App() {
             </div>
             <p className="mt-1 text-xs text-slate-400">
               Deterministic frame-by-frame security analyst · Alerts never decided by an LLM · AI
-              search fallback:{' '}
+              analyst:{' '}
               <span className="text-slate-300">
-                {health?.ai_configured ? 'Gemini configured (M5 pending)' : 'Rule & SQL only'}
+                {health?.ai_configured ? 'Gemini ready' : 'Fallback mode (rule & SQL only)'}
               </span>
             </p>
           </div>
@@ -246,6 +247,16 @@ export default function App() {
           replaying={replaying}
           onReplay={handleReplay}
           onResetReplay={() => setReplayResult(null)}
+        />
+
+        {/* Milestone 5: Optional Read-Only AI Analyst */}
+        <AnalystPanel
+          selectedScenario={selectedScenario}
+          aiConfigured={Boolean(health?.ai_configured)}
+          onCiteFrame={(frameId) => {
+            setSelectedEvent(null)
+            setFocusedFrameId(frameId)
+          }}
         />
 
         {/* Deterministic Search Bar */}

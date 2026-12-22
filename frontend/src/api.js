@@ -43,3 +43,16 @@ export function ingestScenarioJson(rawJsonString) {
     body: rawJsonString,
   })
 }
+
+export function fetchSummary(scenarioId) {
+  const qs = scenarioId ? `?scenario_id=${encodeURIComponent(scenarioId)}` : ''
+  return requestJson(`/api/agent/summary${qs}`)
+}
+
+export function askAnalyst(payload) {
+  return requestJson('/api/agent/ask', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}

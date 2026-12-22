@@ -43,3 +43,13 @@ This log records only what actually happened during development: prompts, output
   - `npm run lint` → 0 errors.
   - `npm run build` → `vite v8.4.5` built `dist/` in 832 ms.
   - Backend `ruff check .` → `All checks passed!`, `pytest` → `8 passed, 1 warning in 13.01s`.
+
+## Entry 5 — Milestone 5 Build (LangGraph + Gemini Read-Only AI Analyst)
+- **Date (IST):** 2026-12-22
+- **User Prompt:** Approved proceeding with Milestone 5 ("Ok fine go ahead").
+- **AI Output:** Installed & pinned `langgraph==1.3.5` and `langchain-google-genai==4.6.1`. Built `backend/app/agent/analyst.py` (single LangGraph StateGraph with 3 read-only tools: `search_events`, `get_evidence`, `summarize_scenario`, exact `frame_id` citation extraction, per-client sliding-window rate limiter, and deterministic fallback when `GEMINI_API_KEY` is missing or unavailable), added `GET /api/agent/summary` and `POST /api/agent/ask`, added `frontend/src/components/AnalystPanel.jsx` wired into `App.jsx`, and added `backend/tests/test_milestone5.py`.
+- **Verification:**
+  - `npm run lint` → 0 errors.
+  - `npm run build` → `vite v8.4.5` built `dist/` in 198 ms.
+  - `ruff check .` → `All checks passed!` (after wrapping 2 lines > 100 chars).
+  - `pytest` → `11 passed in 8.73s` (including tool reads, mocked LangGraph loop + `frame_id` citation extraction, missing-key fallback, `429` rate limit, and deterministic search still working).

@@ -94,3 +94,12 @@ class ReplayRequest(BaseModel):
     loitering_threshold_seconds: int = Field(default=60, ge=1, le=3600)
     blocked_exit_threshold_seconds: int = Field(default=30, ge=1, le=3600)
     presence_gap_seconds: int = Field(default=3, ge=0, le=300)
+
+
+class AgentAskRequest(BaseModel):
+    """Follow-up question sent to the read-only LangGraph analyst agent."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=2, max_length=500)
+    scenario_id: str | None = Field(default=None, max_length=64)

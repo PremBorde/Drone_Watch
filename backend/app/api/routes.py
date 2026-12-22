@@ -8,12 +8,21 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from app.agent.analyst import (
+    SlidingWindowRateLimiter,
+    ask_analyst,
+    summarize_with_analyst,
+)
 from app.config import get_settings
 from app.ingestion.pipeline import ingest_scenario, replay_stored_frames
-from app.ingestion.schemas import ReplayRequest, ScenarioInput
+from app.ingestion.schemas import AgentAskRequest, ReplayRequest, ScenarioInput
 from app.storage.db import Database
 
 router = APIRouter()
+_rate_limiter = SlidingWindowRateLimiter(
+    max_requests=get_settings().ai_rate_limit_per_minute,
+    window_seconds=60,
+)
 
 
 def _get_db(request: Request) -> Database:
@@ -249,4 +258,50 @@ async def replay_endpoint(request: Request, payload: ReplayRequest) -> dict[str,
         presence_gap_seconds=payload.presence_gap_seconds,
         persist=False,
         display_timezone=settings.default_timezone,
+    )
+
+
+def _check_ai_rate_limit(request: Request) -> None:
+    limiter: SlidingWindowRateLimiter = getattr(request.app.state, "ai_rate_limiter", _rate_limiter)
+    client_host = request.client.host if request.client else "unknown"
+    if not limiter.allow(client_host):
+        raise HTTPException(
+            status_code=429,
+            detail="AI analyst rate limit exceeded. Please wait a minute and try again.",
+        )
+
+
+@router.get("/agent/summary")
+async def agent_summary_endpoint(
+    request: Request,
+    scenario_id: str | None = None,
+) -> dict[str, Any]:
+    """Return a one-sentence summary (Gemini when configured, deterministic fallback otherwise)."""
+    _check_ai_rate_limit(request)
+    db = _get_db(request)
+    settings = get_settings()
+    llm_override = getattr(request.app.state, "llm_override", None)
+    return summarize_with_analyst(
+        db=db,
+        scenario_id=scenario_id,
+        api_key=settings.gemini_api_key,
+        model_name=settings.gemini_model,
+        llm_override=llm_override,
+    )
+
+
+@router.post("/agent/ask")
+async def agent_ask_endpoint(request: Request, payload: AgentAskRequest) -> dict[str, Any]:
+    """Answer a follow-up question via the read-only LangGraph + Gemini analyst agent."""
+    _check_ai_rate_limit(request)
+    db = _get_db(request)
+    settings = get_settings()
+    llm_override = getattr(request.app.state, "llm_override", None)
+    return ask_analyst(
+        db=db,
+        question=payload.question,
+        scenario_id=payload.scenario_id,
+        api_key=settings.gemini_api_key,
+        model_name=settings.gemini_model,
+        llm_override=llm_override,
     )
