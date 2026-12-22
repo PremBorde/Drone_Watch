@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes import router as api_router
 from app.config import get_settings
 from app.ingestion.pipeline import ingest_scenario
+from app.ingestion.schemas import ScenarioInput
 from app.ingestion.simulated_data import get_default_simulated_scenarios
 from app.storage.db import Database
 
@@ -37,7 +38,7 @@ def _resolve_static_dir() -> Path | None:
 
 
 def seed_default_scenarios(db: Database) -> None:
-    """Seed deterministic simulated scenarios when database is empty."""
+    """Seed deterministic simulated scenarios and any prerecorded clip JSONs if DB is empty."""
     if db.count_scenarios() > 0:
         return
     cfg = get_settings()
@@ -56,6 +57,28 @@ def seed_default_scenarios(db: Database) -> None:
             result["events_count"],
             result["alerts_count"],
         )
+
+    prerecorded_dir = Path(__file__).resolve().parent.parent / "data" / "prerecorded"
+    if prerecorded_dir.is_dir():
+        for json_file in sorted(prerecorded_dir.glob("*.json")):
+            try:
+                scenario = ScenarioInput.model_validate_json(json_file.read_text(encoding="utf-8"))
+                result = ingest_scenario(
+                    db=db,
+                    scenario=scenario,
+                    loitering_threshold_seconds=cfg.loitering_threshold_seconds,
+                    blocked_exit_threshold_seconds=cfg.blocked_exit_threshold_seconds,
+                    presence_gap_seconds=cfg.presence_gap_seconds,
+                )
+                logger.info(
+                    "Loaded prerecorded %s: %d frames, %d events, %d alerts",
+                    scenario.scenario_id,
+                    result["frames_inserted"],
+                    result["events_count"],
+                    result["alerts_count"],
+                )
+            except Exception:
+                logger.exception("Failed loading prerecorded clip %s", json_file.name)
 
 
 def create_app(db_path: Path | None = None, seed: bool = True) -> FastAPI:

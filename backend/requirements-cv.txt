@@ -1,0 +1,5 @@
+# Optional LOCAL-ONLY dependencies for Milestone 4 (real video clip preprocessing).
+# Do NOT install these in the Render production Docker container (512 MB RAM limit).
+opencv-python-headless
+ultralytics
+lap

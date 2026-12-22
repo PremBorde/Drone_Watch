@@ -42,6 +42,11 @@ See [spec_and_architecture.md](spec_and_architecture.md) for the short feature s
   - `npm run lint` — 0 errors; `npm run build` — `vite v8.4.5` in 198 ms.
   - `ruff check .` — All checks passed.
   - `pytest` — **`11 passed in 8.73s`**, adding tests for all 3 read-only LangGraph tools, tool-calling loop with verified `frame_id` citation extraction (mocked offline), graceful fallback when `GEMINI_API_KEY` is unset, `429` rate limit, and deterministic search remaining unaffected.
+  - **Live Gemini bug fix (`74fc841`):** Caught raw `str(AIMessage.content)` leaking `extras.signature` on Render; added non-mutating `extract_user_facing_text()` + `SafeMarkdown` + overflow protection + 2 regression tests. Verified live on `https://drone-watch-t61j.onrender.com/api/agent/ask`.
+- **Milestone 4 (verified 2026-12-22):**
+  - Built local-only OpenCV + YOLO + ByteTrack extractor (`backend/scripts/extract_clip_detections.py`), separate `backend/requirements-cv.txt` (to stay inside Render's 512 MB RAM limit), hand-labelled precision/recall evaluator (`backend/scripts/evaluate_detections.py`), startup auto-loader for `backend/data/prerecorded/*.json`, and `docs/milestone4_clip_guide.md`.
+  - `ruff check .` — All checks passed; `pytest` — **`16 passed in 26.43s`**.
+  - *Honest note:* No real clip is bundled yet, so no precision/recall numbers are claimed until you run the script on a clip and hand-label the CSV.
 
 ## 6. Results & Experiments
 See [experiments.md](experiments.md) for the full measured tables (**simulated**, hand-labelled):
