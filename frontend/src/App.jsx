@@ -29,6 +29,11 @@ import AnalystWorkspace from './components/AnalystWorkspace.jsx'
 import IngestModal from './components/IngestModal.jsx'
 import InteractiveTimeline from './components/InteractiveTimeline.jsx'
 import InvestigationsView from './components/InvestigationsView.jsx'
+import {
+  CriticalAlertBanner,
+  NotificationBell,
+  NotificationToasts,
+} from './components/NotificationCenter.jsx'
 import PropertySchematic from './components/PropertySchematic.jsx'
 import SimulationLabView from './components/SimulationLabView.jsx'
 import VideoIntelligence from './components/VideoIntelligence.jsx'
@@ -40,6 +45,12 @@ import {
   formatZone,
   sortAlertsByPriority,
 } from './utils/format.js'
+import {
+  buildAlertKey,
+  loadReadKeys,
+  saveReadKeys,
+  toNotification,
+} from './utils/notifications.js'
 
 const NAV_ITEMS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -89,6 +100,56 @@ export default function App() {
   const [analystBusy, setAnalystBusy] = useState(false)
   const analystMsgIdRef = useRef(0)
 
+  // Global security notification center state
+  const [notifications, setNotifications] = useState([])
+  const [toasts, setToasts] = useState([])
+  const [dismissedBannerKeys, setDismissedBannerKeys] = useState(() => new Set())
+  const seenAlertKeysRef = useRef(new Set())
+  const readAlertKeysRef = useRef(loadReadKeys())
+  const toastSeqRef = useRef(0)
+
+  const enqueueToast = useCallback((notif) => {
+    toastSeqRef.current += 1
+    const toastId = `toast-${toastSeqRef.current}`
+    setToasts((prev) => [{ ...notif, toastId }, ...prev].slice(0, 4))
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.toastId !== toastId))
+    }, 8000)
+  }, [])
+
+  const registerAlerts = useCallback(
+    (alerts, origin = 'historical', showToasts = false) => {
+      if (!Array.isArray(alerts) || alerts.length === 0) return
+      const fresh = []
+      for (const al of alerts) {
+        const key = buildAlertKey(al, origin)
+        if (seenAlertKeysRef.current.has(key)) continue
+        seenAlertKeysRef.current.add(key)
+        fresh.push(toNotification(al, origin, readAlertKeysRef.current))
+      }
+      if (fresh.length === 0) return
+      setNotifications((prev) => [...fresh, ...prev].slice(0, 100))
+      if (showToasts) {
+        fresh.slice(0, 3).forEach((n) => enqueueToast(n))
+      }
+    },
+    [enqueueToast],
+  )
+
+  const markNotificationRead = useCallback((key) => {
+    readAlertKeysRef.current.add(key)
+    saveReadKeys(readAlertKeysRef.current)
+    setNotifications((prev) => prev.map((n) => (n.key === key ? { ...n, read: true } : n)))
+  }, [])
+
+  const markAllNotificationsRead = useCallback(() => {
+    setNotifications((prev) => {
+      prev.forEach((n) => readAlertKeysRef.current.add(n.key))
+      saveReadKeys(readAlertKeysRef.current)
+      return prev.map((n) => ({ ...n, read: true }))
+    })
+  }, [])
+
   const handlePushAnalystMessage = useCallback((msg) => {
     analystMsgIdRef.current += 1
     const nextId = analystMsgIdRef.current
@@ -126,6 +187,7 @@ export default function App() {
       setHealth(h)
       setScenarios(sc.scenarios || [])
       setWorkspaceData(data)
+      registerAlerts(data.alerts, 'historical', false)
       const sorted = sortAlertsByPriority(data.alerts)
       setSelectedAlertId(sorted[0]?.alert_id ?? null)
       setSelectedEventId(sorted[0]?.event_id ?? data.events[data.events.length - 1]?.event_id ?? null)
@@ -136,7 +198,7 @@ export default function App() {
     } finally {
       if (reqId === reqRef.current) setLoading(false)
     }
-  }, [])
+  }, [registerAlerts])
 
   useEffect(() => {
     let active = true
@@ -152,6 +214,7 @@ export default function App() {
         setHealth(h)
         setScenarios(sc.scenarios || [])
         setWorkspaceData(data)
+        registerAlerts(data.alerts, 'historical', false)
         const sorted = sortAlertsByPriority(data.alerts)
         setSelectedAlertId(sorted[0]?.alert_id ?? null)
         setSelectedEventId(
@@ -170,7 +233,7 @@ export default function App() {
     return () => {
       active = false
     }
-  }, [])
+  }, [registerAlerts])
 
   async function handleScenarioChange(nextScenario) {
     setSelectedScenario(nextScenario)
@@ -239,6 +302,10 @@ export default function App() {
     try {
       const res = await replayWithThresholds(payload)
       setReplayResult(res)
+      const addedAlerts = res?.diff?.added || []
+      if (addedAlerts.length > 0) {
+        registerAlerts(addedAlerts, 'simulation', true)
+      }
     } catch (err) {
       setReplayError(err instanceof Error ? err.message : 'Replay failed')
     } finally {
@@ -251,10 +318,34 @@ export default function App() {
     const sc = await fetchScenarios()
     setScenarios(sc.scenarios || [])
     setSelectedScenario(result.scenario_id)
+    setAnalystMessages([])
+    setAnalystQuestion('')
     setReplayResult(null)
     setReplayError(null)
-    await refreshWorkspace(result.scenario_id)
+    const freshData = await refreshWorkspace(result.scenario_id)
+    const ingestedAlerts = result.alerts?.length ? result.alerts : freshData?.alerts || []
+    if (ingestedAlerts.length > 0) {
+      registerAlerts(ingestedAlerts, 'live_ingest', true)
+    }
     return result
+  }
+
+  function handleOpenNotification(notif) {
+    if (!notif?.alert) return
+    markNotificationRead(notif.key)
+    const al = notif.alert
+    setSelectedZoneOverride(null)
+    setSelectedAlertId(al.alert_id)
+    setSelectedEventId(al.event_id)
+    if (notif.origin === 'simulation') {
+      setActivePage('simulation')
+      handleInspectFrame(al.scenario_id, al.triggered_frame_id, al)
+      return
+    }
+    if (activePage !== 'overview' && activePage !== 'analyst') {
+      setActivePage('overview')
+    }
+    handleInspectFrame(al.scenario_id, al.triggered_frame_id, al)
   }
 
   const sortedAlerts = useMemo(
@@ -445,6 +536,12 @@ export default function App() {
                 )}
               </div>
 
+              <NotificationBell
+                notifications={notifications}
+                onOpenNotification={handleOpenNotification}
+                onMarkAllRead={markAllNotificationsRead}
+              />
+
               <button
                 type="button"
                 onClick={() => setRightOpen((v) => !v)}
@@ -513,6 +610,25 @@ export default function App() {
               </div>
             ) : activePage === 'overview' ? (
               <>
+                <CriticalAlertBanner
+                  notification={
+                    notifications.find(
+                      (n) =>
+                        n.severity === 'critical' &&
+                        n.origin !== 'simulation' &&
+                        !dismissedBannerKeys.has(n.key),
+                    ) || null
+                  }
+                  onInspect={handleOpenNotification}
+                  onDismiss={(key) =>
+                    setDismissedBannerKeys((prev) => {
+                      const next = new Set(prev)
+                      next.add(key)
+                      return next
+                    })
+                  }
+                />
+
                 {/* Compact Single-Row Hairline Metrics Bar */}
                 <div className="grid grid-cols-2 divide-y divide-[#ebe3d3] rounded-lg border border-[#dbd0bd] bg-[#fafaf7] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                   <div className="flex items-baseline justify-between gap-2 px-3 py-2">
@@ -952,6 +1068,17 @@ export default function App() {
             if (result) setIngestNotice(result)
           }}
           onIngest={handleIngestSubmit}
+        />
+
+        <NotificationToasts
+          toasts={toasts}
+          onInspect={(t) => {
+            setToasts((prev) => prev.filter((item) => item.toastId !== t.toastId))
+            handleOpenNotification(t)
+          }}
+          onDismiss={(toastId) =>
+            setToasts((prev) => prev.filter((item) => item.toastId !== toastId))
+          }
         />
       </div>
     </MotionConfig>
