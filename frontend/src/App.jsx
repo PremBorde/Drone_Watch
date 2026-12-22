@@ -665,9 +665,7 @@ export default function App() {
                         return (
                           <li
                             key={al.alert_id}
-                            className={`border-l-3 p-3 ${
-                              isCrit ? 'border-l-red-600' : 'border-l-amber-500'
-                            } ${isSel ? 'bg-[#f5f1e8]/60' : 'bg-[#fafaf7]'}`}
+                            className={`p-3 ${isSel ? 'bg-[#f5f1e8]/60' : 'bg-[#fafaf7]'}`}
                           >
                             <button
                               type="button"
@@ -680,10 +678,15 @@ export default function App() {
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span
-                                  className={`text-[10px] font-bold uppercase tracking-wide ${
+                                  className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide ${
                                     isCrit ? 'text-red-700' : 'text-amber-700'
                                   }`}
                                 >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      isCrit ? 'bg-red-600' : 'bg-amber-500'
+                                    }`}
+                                  />
                                   {al.severity}
                                 </span>
                                 <span className="font-mono text-[10px] text-[#6e685e]">
