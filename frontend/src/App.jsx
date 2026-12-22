@@ -596,7 +596,7 @@ export default function App() {
           {rightOpen && (
             <aside
               aria-label="Contextual panel"
-              className="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#dbd0bd] bg-[#fafaf7] lg:sticky lg:top-[60px] lg:h-[calc(100vh-72px)] lg:w-[340px]"
+              className="flex w-full shrink-0 flex-col overflow-hidden rounded-lg border border-[#dbd0bd] bg-[#fafaf7] lg:sticky lg:top-[60px] lg:h-[calc(100vh-72px)] lg:w-[360px]"
             >
               {/* Panel tabs */}
               <div className="grid grid-cols-3 border-b border-[#ebe3d3] bg-[#f5f1e8]/70 text-[11px] font-medium">
