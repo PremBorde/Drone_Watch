@@ -103,7 +103,14 @@ export default function App() {
   // Global security notification center state
   const [notifications, setNotifications] = useState([])
   const [toasts, setToasts] = useState([])
-  const [dismissedBannerKeys, setDismissedBannerKeys] = useState(() => new Set())
+  const [dismissedBannerKeys, setDismissedBannerKeys] = useState(() => {
+    try {
+      const raw = window.sessionStorage.getItem('dronewatch_dismissed_banners_v1')
+      return raw ? new Set(JSON.parse(raw)) : new Set()
+    } catch {
+      return new Set()
+    }
+  })
   const seenAlertKeysRef = useRef(new Set())
   const readAlertKeysRef = useRef(loadReadKeys())
   const toastSeqRef = useRef(0)
@@ -112,9 +119,10 @@ export default function App() {
     toastSeqRef.current += 1
     const toastId = `toast-${toastSeqRef.current}`
     setToasts((prev) => [{ ...notif, toastId }, ...prev].slice(0, 4))
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((item) => item.toastId !== toastId))
-    }, 8000)
+  }, [])
+
+  const handleDismissToast = useCallback((toastId) => {
+    setToasts((prev) => prev.filter((item) => item.toastId !== toastId))
   }, [])
 
   const registerAlerts = useCallback(
@@ -624,6 +632,14 @@ export default function App() {
                     setDismissedBannerKeys((prev) => {
                       const next = new Set(prev)
                       next.add(key)
+                      try {
+                        window.sessionStorage.setItem(
+                          'dronewatch_dismissed_banners_v1',
+                          JSON.stringify(Array.from(next)),
+                        )
+                      } catch {
+                        // Ignore storage errors
+                      }
                       return next
                     })
                   }
@@ -1073,12 +1089,10 @@ export default function App() {
         <NotificationToasts
           toasts={toasts}
           onInspect={(t) => {
-            setToasts((prev) => prev.filter((item) => item.toastId !== t.toastId))
+            handleDismissToast(t.toastId)
             handleOpenNotification(t)
           }}
-          onDismiss={(toastId) =>
-            setToasts((prev) => prev.filter((item) => item.toastId !== toastId))
-          }
+          onDismiss={handleDismissToast}
         />
       </div>
     </MotionConfig>

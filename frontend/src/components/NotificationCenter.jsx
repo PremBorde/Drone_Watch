@@ -59,7 +59,9 @@ export function NotificationBell({ notifications, onOpenNotification, onMarkAllR
         <Bell className="h-3.5 w-3.5" />
         {unread.length > 0 && (
           <span
-            className={`absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9.5px] font-bold leading-none shadow-xs ${badgeTone}`}
+            className={`absolute -right-1.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9.5px] font-bold leading-none shadow-xs ${badgeTone} ${
+              hasUnreadCritical ? 'animate-pulse' : ''
+            }`}
           >
             {unread.length > 9 ? '9+' : unread.length}
           </span>
@@ -253,6 +255,131 @@ export function CriticalAlertBanner({ notification, onInspect, onDismiss }) {
   )
 }
 
+const AUTO_DISMISS_MS = 10000
+
+function ToastItem({ toast: t, onInspect, onDismiss }) {
+  const isSim = t.origin === 'simulation'
+  const isCrit = t.severity === 'critical'
+  const isSticky = isCrit && !isSim // Real CRITICAL alerts never auto-dismiss
+  const [paused, setPaused] = useState(false)
+  const [progress, setProgress] = useState(100)
+  const remainingRef = useRef(AUTO_DISMISS_MS)
+  const lastTickRef = useRef(0)
+
+  useEffect(() => {
+    if (isSticky || paused) return
+    lastTickRef.current = Date.now()
+    const id = setInterval(() => {
+      const now = Date.now()
+      remainingRef.current -= now - lastTickRef.current
+      lastTickRef.current = now
+      if (remainingRef.current <= 0) {
+        clearInterval(id)
+        onDismiss(t.toastId)
+        return
+      }
+      setProgress((remainingRef.current / AUTO_DISMISS_MS) * 100)
+    }, 100)
+    return () => clearInterval(id)
+  }, [isSticky, paused, onDismiss, t.toastId])
+
+  const badge = originBadge(t.origin)
+  const borderClass = isSim
+    ? 'border-dashed border-amber-400 bg-[#fffdf7]'
+    : isCrit
+      ? 'border-red-300 bg-[#fef2f2]'
+      : 'border-amber-300 bg-[#fffbeb]'
+  const Icon = isSim ? AlertTriangle : ShieldAlert
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 24, scale: 0.96 }}
+      transition={{ duration: 0.18 }}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      className={`pointer-events-auto relative overflow-hidden rounded-xl border p-3 shadow-lg ${borderClass}`}
+    >
+      <div className="flex items-start gap-2.5">
+        <span
+          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+            isSim
+              ? 'bg-amber-500 text-white'
+              : isCrit
+                ? 'bg-red-600 text-white'
+                : 'bg-amber-600 text-white'
+          }`}
+        >
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`text-[10px] font-bold uppercase tracking-wide ${
+                isSticky ? 'text-red-700' : 'text-amber-800'
+              }`}
+            >
+              {isSim ? 'Simulation Alert' : `${t.severity} Alert`}
+            </span>
+            <span
+              className={`rounded border px-1.5 py-0.5 text-[8.5px] font-semibold ${badge.className}`}
+            >
+              {badge.label}
+            </span>
+            {isSticky && (
+              <span className="text-[8.5px] font-semibold text-red-700/80">PINNED</span>
+            )}
+          </div>
+          <p className="mt-0.5 text-[12px] font-semibold text-[#1a1d1e]">
+            {formatIncidentTitle(t.alert)}
+          </p>
+          <p className="mt-0.5 text-[10.5px] text-[#575248]">
+            {formatZone(t.alert.zone)} · frame{' '}
+            <code className="font-mono text-[#1b4d3e]">{t.alert.triggered_frame_id}</code>
+          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onInspect(t)}
+              className={`rounded px-2 py-1 text-[10.5px] font-semibold text-white ${
+                isSticky ? 'bg-red-700 hover:bg-red-800' : 'bg-[#1b4d3e] hover:bg-[#143a2e]'
+              }`}
+            >
+              Inspect frame
+            </button>
+            <button
+              type="button"
+              onClick={() => onDismiss(t.toastId)}
+              className="text-[10.5px] font-medium text-[#6e685e] hover:text-[#1a1d1e]"
+            >
+              {isSticky ? 'Acknowledge' : 'Dismiss'}
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onDismiss(t.toastId)}
+          aria-label="Close notification"
+          className="text-[#6e685e] hover:text-[#1a1d1e]"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      {!isSticky && (
+        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-200/60">
+          <div
+            className="h-full bg-amber-500 transition-[width] duration-100 ease-linear"
+            style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+          />
+        </div>
+      )}
+    </motion.div>
+  )
+}
+
 export function NotificationToasts({ toasts, onInspect, onDismiss }) {
   if (!toasts.length) return null
 
@@ -263,93 +390,9 @@ export function NotificationToasts({ toasts, onInspect, onDismiss }) {
       className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-[360px] flex-col gap-2"
     >
       <AnimatePresence initial={false}>
-        {toasts.map((t) => {
-          const isSim = t.origin === 'simulation'
-          const isCrit = t.severity === 'critical'
-          const badge = originBadge(t.origin)
-          const borderClass = isSim
-            ? 'border-dashed border-amber-400 bg-[#fffdf7]'
-            : isCrit
-              ? 'border-red-300 bg-[#fef2f2]'
-              : 'border-amber-300 bg-[#fffbeb]'
-          const Icon = isSim ? AlertTriangle : ShieldAlert
-
-          return (
-            <motion.div
-              key={t.toastId}
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 24, scale: 0.96 }}
-              transition={{ duration: 0.18 }}
-              className={`pointer-events-auto rounded-xl border p-3 shadow-lg ${borderClass}`}
-            >
-              <div className="flex items-start gap-2.5">
-                <span
-                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                    isSim
-                      ? 'bg-amber-500 text-white'
-                      : isCrit
-                        ? 'bg-red-600 text-white'
-                        : 'bg-amber-600 text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wide ${
-                        isCrit && !isSim ? 'text-red-700' : 'text-amber-800'
-                      }`}
-                    >
-                      {isSim ? 'Simulation Alert' : `${t.severity} Alert`}
-                    </span>
-                    <span
-                      className={`rounded border px-1.5 py-0.5 text-[8.5px] font-semibold ${badge.className}`}
-                    >
-                      {badge.label}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[12px] font-semibold text-[#1a1d1e]">
-                    {formatIncidentTitle(t.alert)}
-                  </p>
-                  <p className="mt-0.5 text-[10.5px] text-[#575248]">
-                    {formatZone(t.alert.zone)} · frame{' '}
-                    <code className="font-mono text-[#1b4d3e]">{t.alert.triggered_frame_id}</code>
-                  </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onInspect(t)}
-                      className={`rounded px-2 py-1 text-[10.5px] font-semibold text-white ${
-                        isCrit && !isSim
-                          ? 'bg-red-700 hover:bg-red-800'
-                          : 'bg-[#1b4d3e] hover:bg-[#143a2e]'
-                      }`}
-                    >
-                      Inspect frame
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDismiss(t.toastId)}
-                      className="text-[10.5px] font-medium text-[#6e685e] hover:text-[#1a1d1e]"
-                    >
-                      Dismiss
-                    </button>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onDismiss(t.toastId)}
-                  aria-label="Close notification"
-                  className="text-[#6e685e] hover:text-[#1a1d1e]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </motion.div>
-          )
-        })}
+        {toasts.map((t) => (
+          <ToastItem key={t.toastId} toast={t} onInspect={onInspect} onDismiss={onDismiss} />
+        ))}
       </AnimatePresence>
     </div>
   )
