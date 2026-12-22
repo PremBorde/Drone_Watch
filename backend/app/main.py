@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -12,6 +14,9 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router as api_router
 from app.config import get_settings
+from app.ingestion.pipeline import ingest_scenario
+from app.ingestion.simulated_data import get_default_simulated_scenarios
+from app.storage.db import Database
 
 settings = get_settings()
 
@@ -31,15 +36,49 @@ def _resolve_static_dir() -> Path | None:
     return None
 
 
-def create_app() -> FastAPI:
+def seed_default_scenarios(db: Database) -> None:
+    """Seed deterministic simulated scenarios when database is empty."""
+    if db.count_scenarios() > 0:
+        return
+    cfg = get_settings()
+    for scenario in get_default_simulated_scenarios():
+        result = ingest_scenario(
+            db=db,
+            scenario=scenario,
+            loitering_threshold_seconds=cfg.loitering_threshold_seconds,
+            blocked_exit_threshold_seconds=cfg.blocked_exit_threshold_seconds,
+            presence_gap_seconds=cfg.presence_gap_seconds,
+        )
+        logger.info(
+            "Seeded %s: %d frames, %d events, %d alerts",
+            scenario.scenario_id,
+            result["frames_inserted"],
+            result["events_count"],
+            result["alerts_count"],
+        )
+
+
+def create_app(db_path: Path | None = None, seed: bool = True) -> FastAPI:
     """Create and configure the FastAPI application."""
+    cfg = get_settings()
+    target_db_path = db_path or cfg.database_path
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        db = Database(target_db_path)
+        app.state.db = db
+        if seed:
+            seed_default_scenarios(db)
+        yield
+
     app = FastAPI(
-        title=settings.app_name,
-        version=settings.app_version,
+        title=cfg.app_name,
+        version=cfg.app_version,
         description="Drone Security Analyst Agent prototype for FlytBase assignment.",
+        lifespan=lifespan,
     )
 
-    if settings.app_env == "development":
+    if cfg.app_env == "development":
         app.add_middleware(
             CORSMiddleware,
             allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

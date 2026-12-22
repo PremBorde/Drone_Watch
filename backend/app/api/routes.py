@@ -3,20 +3,50 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.config import get_settings
+from app.ingestion.pipeline import ingest_scenario, replay_stored_frames
+from app.ingestion.schemas import ReplayRequest, ScenarioInput
+from app.storage.db import Database
 
 router = APIRouter()
 
 
+def _get_db(request: Request) -> Database:
+    db: Database | None = getattr(request.app.state, "db", None)
+    if db is None:
+        settings = get_settings()
+        db = Database(settings.database_path)
+        request.app.state.db = db
+    return db
+
+
+def _parse_iso_epoch(value: str | None, param_name: str) -> float | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid ISO timestamp for '{param_name}': {value}",
+        ) from exc
+    if dt.tzinfo is None or dt.utcoffset() is None:
+        tz = ZoneInfo(get_settings().default_timezone)
+        dt = dt.replace(tzinfo=tz)
+    return dt.timestamp()
+
+
 @router.get("/health")
-async def health_check() -> dict[str, object]:
+async def health_check(request: Request) -> dict[str, object]:
     """Return service health and active configuration summary (no secrets)."""
     settings = get_settings()
     tz = ZoneInfo(settings.default_timezone)
+    db = _get_db(request)
     return {
         "status": "ok",
         "service": settings.app_name,
@@ -25,10 +55,198 @@ async def health_check() -> dict[str, object]:
         "timezone": settings.default_timezone,
         "timestamp": datetime.now(tz).isoformat(),
         "ai_configured": bool(settings.gemini_api_key),
+        "scenarios_loaded": db.count_scenarios(),
         "thresholds": {
             "loitering_seconds": settings.loitering_threshold_seconds,
             "blocked_exit_seconds": settings.blocked_exit_threshold_seconds,
             "presence_gap_seconds": settings.presence_gap_seconds,
         },
-        "data_mode": "milestone-1-skeleton",
+        "data_mode": "simulated-seeded-sqlite",
     }
+
+
+@router.get("/scenarios")
+async def list_scenarios(request: Request) -> dict[str, Any]:
+    """List loaded scenarios with frame, event, and alert counts."""
+    db = _get_db(request)
+    scenarios = db.list_scenarios()
+    return {"count": len(scenarios), "scenarios": scenarios}
+
+
+@router.post("/scenarios/ingest")
+async def ingest_scenario_endpoint(request: Request) -> dict[str, Any]:
+    """Validate and replay a new scenario containing observations (never prewritten alerts)."""
+    settings = get_settings()
+    body = await request.body()
+    if len(body) > settings.max_upload_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Payload exceeds maximum allowed size of {settings.max_upload_bytes} bytes.",
+        )
+
+    try:
+        payload = ScenarioInput.model_validate_json(body)
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    db = _get_db(request)
+    result = ingest_scenario(
+        db=db,
+        scenario=payload,
+        loitering_threshold_seconds=settings.loitering_threshold_seconds,
+        blocked_exit_threshold_seconds=settings.blocked_exit_threshold_seconds,
+        presence_gap_seconds=settings.presence_gap_seconds,
+    )
+    return result
+
+
+@router.get("/frames")
+async def list_frames(
+    request: Request,
+    scenario_id: str | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    object_type: str | None = None,
+    query: str | None = None,
+    limit: int = Query(default=200, ge=1, le=1000),
+) -> dict[str, Any]:
+    """Browse indexed frames including empty frames."""
+    db = _get_db(request)
+    frames = db.query_frames(
+        scenario_id=scenario_id,
+        start_epoch=_parse_iso_epoch(start_time, "start_time"),
+        end_epoch=_parse_iso_epoch(end_time, "end_time"),
+        object_type=object_type,
+        query=query,
+        limit=limit,
+    )
+    return {"count": len(frames), "frames": frames}
+
+
+@router.get("/events")
+async def list_events(
+    request: Request,
+    scenario_id: str | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    object_type: str | None = None,
+    zone: str | None = None,
+    color: str | None = None,
+    model: str | None = None,
+    query: str | None = None,
+) -> dict[str, Any]:
+    """Query tracked visit/presence events."""
+    db = _get_db(request)
+    events = db.query_events(
+        scenario_id=scenario_id,
+        start_epoch=_parse_iso_epoch(start_time, "start_time"),
+        end_epoch=_parse_iso_epoch(end_time, "end_time"),
+        object_type=object_type,
+        zone=zone,
+        color=color,
+        model=model,
+        query=query,
+    )
+    return {"count": len(events), "events": events}
+
+
+@router.get("/alerts")
+async def list_alerts(
+    request: Request,
+    scenario_id: str | None = None,
+    rule_name: str | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    object_type: str | None = None,
+    query: str | None = None,
+) -> dict[str, Any]:
+    """Query deterministic security and safety alerts with recommendations."""
+    db = _get_db(request)
+    alerts = db.query_alerts(
+        scenario_id=scenario_id,
+        rule_name=rule_name,
+        start_epoch=_parse_iso_epoch(start_time, "start_time"),
+        end_epoch=_parse_iso_epoch(end_time, "end_time"),
+        object_type=object_type,
+        query=query,
+    )
+    return {"count": len(alerts), "alerts": alerts}
+
+
+@router.get("/search")
+async def combined_search(
+    request: Request,
+    scenario_id: str | None = None,
+    start_time: str | None = None,
+    end_time: str | None = None,
+    object_type: str | None = None,
+    zone: str | None = None,
+    color: str | None = None,
+    model: str | None = None,
+    q: str | None = None,
+) -> dict[str, Any]:
+    """Combined deterministic search across frames, events, and alerts (works without AI)."""
+    db = _get_db(request)
+    start_epoch = _parse_iso_epoch(start_time, "start_time")
+    end_epoch = _parse_iso_epoch(end_time, "end_time")
+
+    frames = db.query_frames(
+        scenario_id=scenario_id,
+        start_epoch=start_epoch,
+        end_epoch=end_epoch,
+        object_type=object_type,
+        query=q,
+        limit=200,
+    )
+    events = db.query_events(
+        scenario_id=scenario_id,
+        start_epoch=start_epoch,
+        end_epoch=end_epoch,
+        object_type=object_type,
+        zone=zone,
+        color=color,
+        model=model,
+        query=q,
+    )
+    alerts = db.query_alerts(
+        scenario_id=scenario_id,
+        start_epoch=start_epoch,
+        end_epoch=end_epoch,
+        object_type=object_type,
+        query=q,
+    )
+    return {
+        "ai_used": False,
+        "filters": {
+            "scenario_id": scenario_id,
+            "start_time": start_time,
+            "end_time": end_time,
+            "object_type": object_type,
+            "zone": zone,
+            "color": color,
+            "model": model,
+            "q": q,
+        },
+        "events_count": len(events),
+        "alerts_count": len(alerts),
+        "frames_count": len(frames),
+        "events": events,
+        "alerts": alerts,
+        "frames": frames,
+    }
+
+
+@router.post("/replay")
+async def replay_endpoint(request: Request, payload: ReplayRequest) -> dict[str, Any]:
+    """Replay stored frames with custom thresholds and return alert diffs vs baseline."""
+    db = _get_db(request)
+    settings = get_settings()
+    return replay_stored_frames(
+        db=db,
+        scenario_id=payload.scenario_id,
+        loitering_threshold_seconds=payload.loitering_threshold_seconds,
+        blocked_exit_threshold_seconds=payload.blocked_exit_threshold_seconds,
+        presence_gap_seconds=payload.presence_gap_seconds,
+        persist=False,
+        display_timezone=settings.default_timezone,
+    )

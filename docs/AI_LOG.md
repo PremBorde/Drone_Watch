@@ -20,3 +20,16 @@ This log records only what actually happened during development: prompts, output
   - `npm run build` → `vite v8.4.5` built `dist/` in 279 ms.
   - Live Uvicorn smoke test serving `frontend/dist` → `GET /api/health` returned HTTP 200 JSON with `+05:30` offset; `GET /` returned HTTP 200 containing `id="root"`.
   - Local `docker build` was not run because the Docker Desktop daemon was not running (`npipe:////./pipe/dockerDesktopLinuxEngine` not found); Dockerfile is ready to build on Render or once Docker Desktop is started.
+  - Pushed to GitHub (`PremBorde/Drone_Watch`, commit `3579d2c`). User deployed to `https://drone-watch-t61j.onrender.com/`; verified live `GET /api/health` (HTTP 200, `environment: production`, `timezone: Asia/Kolkata`, `ai_configured: false`) and `GET /` (HTTP 200, `id="root"` present).
+
+## Entry 3 — Milestone 2 Build (Core Pipeline, SQLite, Rules, Tests & Experiments)
+- **Date (IST):** 2026-12-22
+- **User Prompt:** Approved Milestone 2 plan ("Next").
+- **AI Output:** Built `ingestion/schemas.py`, `ingestion/pipeline.py`, `ingestion/simulated_data.py`, `detection/processor.py`, `events/tracker.py`, `rules/engine.py`, `storage/db.py`, Milestone 2 API endpoints (`/api/scenarios`, `/api/scenarios/ingest`, `/api/frames`, `/api/events`, `/api/alerts`, `/api/search`, `/api/replay`), startup seeding, `backend/tests/test_milestone2.py`, and `backend/scripts/run_experiments.py` generating `docs/experiments.md`.
+- **Verification:**
+  - First `pytest` run caught a real bug in `build_blue_ford_twice_scenario()` (5 s sampling split every frame because `presence_gap_seconds = 3`). Fixed by changing visit sampling to 2 s intervals.
+  - `ruff check .` → `All checks passed!`
+  - `pytest` → `8 passed, 1 warning in 12.06s`.
+  - `scripts/run_experiments.py` → generated `docs/experiments.md`:
+    - Exp 1: naive per-frame `78` alerts (`75` duplicates) vs. stateful `3` alerts (`0` missed, `0` false, `0` duplicates).
+    - Exp 2: `60 s` threshold caught `3/3` suspicious, flagged `1/3` normal (`4` total); `90 s` threshold caught `2/3` suspicious (`1` missed), flagged `0/3` normal (`2` total).
