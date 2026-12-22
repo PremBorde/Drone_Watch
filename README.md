@@ -52,7 +52,7 @@ A docked drone patrols a fixed property daily, indexes telemetry and video frame
 | **Threshold replay (differentiator)** | Adjust loitering, blocked-exit, and presence-gap thresholds and replay the exact same stored frames to compare baseline vs. experimental alerts. |
 | **Combined evidence search** | Parameterized SQL search by free text, object class, zone, scenario, source, and IST start/end timestamps with real pagination (`total_frames`, `offset`, `limit`). |
 | **Real-clip CV pipeline (local)** | Preprocessed 5 real clips via OpenCV + YOLO + ByteTrack (`backend/data/prerecorded/*.json`), keeping heavy CV libraries and raw videos out of Docker/Render. |
-| **Read-only AI Analyst** | LangGraph + Gemini (`gemini-2.5-flash`) agent with 3 read-only tools (`search_events`, `get_evidence`, `summarize_scenario`), clickable frame citations, rate limiting (`429`), and deterministic fallback when no API key is configured. |
+| **Read-only AI Analyst** | LangGraph + Gemini (`gemini-2.5-flash`) agent with 3 read-only tools (`search_events`, `get_evidence`, `summarize_scenario`), clickable frame citations, rate limiting (`429`), and deterministic fallback when no API key is configured. *(Stateless single-turn per API call; UI displays chat history.)* |
 
 ---
 
@@ -142,7 +142,7 @@ Additional CV benchmarks are in [docs/milestone4_results.md](docs/milestone4_res
 | `GET` | `/api/events` | Tracked visitor/vehicle events with context notes and dwell times |
 | `GET` | `/api/alerts` | Deterministic security alerts sorted by priority |
 | `GET` | `/api/search` | Combined deterministic SQL search across events and frames |
-| `POST` | `/api/ingest` | Ingest a custom JSON scenario (observations only; rejects prewritten alerts with `422`) |
+| `POST` | `/api/scenarios/ingest` | Ingest a custom JSON scenario (observations only; rejects prewritten alerts with `422`, max `5 MB` / `413`) |
 | `POST` | `/api/replay` | Replay stored frames with custom thresholds and return alert diffs vs. baseline |
 | `GET` | `/api/agent/summary` | One-sentence scenario summary (Gemini or deterministic fallback) |
 | `POST` | `/api/agent/ask` | Read-only LangGraph + Gemini Q&A citing exact `frame_id`s |
@@ -276,6 +276,7 @@ Deploy on Render via **New → Blueprint** using `render.yaml`, or as a **Web Se
 - **Ground-truth CV metrics pending:** Precision, Recall, F1, and Mean IoU for the 5 real clips require manual human bounding-box annotation (`backend/data/gt_frames/annotate.html`).
 - **Video licensing:** Raw MP4s (`Videos/`), model weights (`*.pt`), and annotated previews are excluded from Git and Render pending redistribution permission; public Render uses indexed bounding-box replay.
 - **Simulated attributes:** Colour and model attributes in simulated scenarios (e.g., *blue Ford F150*) come from simulated labels and are not verified plates or cross-visit identities.
+- **Stateless AI analyst calls:** The right-side Analyst panel renders a multi-turn chat log, but each `POST /api/agent/ask` request is stateless single-turn (no prior conversation turns are passed to Gemini).
 
 **Production Next Steps**
 - Authentication & role-based access control (guard vs. property owner)

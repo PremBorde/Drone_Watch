@@ -111,3 +111,17 @@ This log records only what actually happened during development: prompts, output
   - ESLint fixes: moved `sortedAlerts` memoization above `handleZoneClick` in `App.jsx` and eliminated synchronous `setState` inside `useEffect` in `VideoIntelligence.jsx` and `InvestigationsView.jsx`.
 - **Verification:** `npm --prefix frontend run lint` (0 errors, 0 warnings), `npm --prefix frontend run build` (`vite v8.4.5`, `2.27s`), local API smoke test on `http://127.0.0.1:8012` (`scenarios_loaded=9`, `total_frames=452` with `offset=0, limit=50`, `prerecorded total_frames=300`, `clip-parking-lot-0000` returned 50 obs with real `bbox_norm=0.2167,0.8724,0.2998,1.0`). Full `ruff` + `pytest` verified green.
 - **Honest limitations:** Automated browser screenshots remain unavailable because Chrome remote debugging (`DevToolsActivePort`) is not enabled on this machine; exact CV Precision/Recall/F1/IoU remain pending manual annotation in `backend/data/gt_frames/annotate.html`; raw video clips (`Videos/`) are excluded pending redistribution licensing confirmation (Video Intelligence uses honest indexed-observation replay).
+
+## Entry 13 — UI Polish, Local Media Option A, README & Milestone 6 Release Audit (2026-12-22)
+- **Follow-up commits after `54541e6`:**
+  - `31654fa`: Compact single-row `48px` header, hairline KPI bar, tighter site plan (`max-h-[340px]`), and tighter timeline/panel spacing.
+  - `8ae7b81`: Replaced thick red/amber left border stripes on incident rows with subtle `6px` severity dots.
+  - `7ece049`: Added `Open in Video Intelligence` and `Back to site plan` buttons inside the *Location outside site plan* card.
+  - `312fc9e`: Added Option A local-only `GET /api/local-media/{scenario_id}/frame/{frame_index}` (serves JPEG frames from gitignored `backend/data/annotated_previews/*_m4_1_annotated.mp4` when `APP_ENV != production`; always `404` in production) and rewrote `README.md`.
+  - `495da30`: Pulled user's hero image commit (`740aea3`) and added centered hero layout + `for-the-badge` Shields.io badges to `README.md`.
+  - `c1571d6`: Widened right contextual panel from `340px` to `360px`.
+- **Milestone 6 Release Audit findings & doc fixes:**
+  - Verified `ruff` (pass), `pytest` (`22 passed in 25.30s`), `eslint` (0 errors), `vite build` (`3.39s`).
+  - Verified live Render endpoints, latencies (`21.0s` cold start, `278–1,051 ms` warm, `11.0s` Gemini summary, `3.1s` Gemini Q&A, `404` on `/api/local-media/*`), and all 5 prerecorded JSONs.
+  - Fixed `README.md` route typo (`POST /api/ingest` → `POST /api/scenarios/ingest`) and disclosed stateless single-turn AI analyst calls (UI renders chat history, but `AgentAskRequest` does not pass prior turns).
+  - Created `docs/test_results.md` with exact measured results and honest gaps.

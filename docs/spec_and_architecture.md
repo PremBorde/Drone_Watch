@@ -30,7 +30,7 @@ Telemetry + Frame Observations (JSON: simulated or preprocessed detections)
         ▼
   [storage]     SQLite with parameterized queries (frames, events, alerts, replay runs)
         │
-        ├──▶ [api]    FastAPI endpoints (health, ingest, replay, search, events, alerts)
+        ├──▶ [api]    FastAPI endpoints (health, scenarios/ingest, replay, search, events, alerts, local-media* dev-only)
         │       │
         │       ▼
         │    [React + Vite + Tailwind Command Center]
