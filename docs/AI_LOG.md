@@ -95,3 +95,4 @@ This log records only what actually happened during development: prompts, output
   - `journal_mode=delete`, `wal_shm_files=[]`.
   - Full cold startup seed (4 simulated + 5 prerecorded clips): **`0.547s`**.
   - Pure per-scenario ingest: `clip-traffic` (2,999 obs) `0.149s`, `clip-parking-lot` (3,000 obs) `0.107s`, `clip-bicycle` `0.022s`, `clip-highway` `0.023s`, `clip-warehouse` `0.022s`, `sim-midnight-loitering` `0.020s`, `sim-blocked-exit` `0.017s`, `sim-blue-f150-twice` `0.014s`, `sim-mixed-patrol` `0.013s`.
+  - **Live Render catch:** Post-deploy check on `https://drone-watch-t61j.onrender.com/api/scenarios` returned `4` scenarios (simulated only) instead of `9`! Root cause: `Dockerfile` omitted `COPY backend/data/prerecorded ./data/prerecorded` and `.dockerignore` had bare `data` instead of `/data`. Fixed both (raw videos, weights, GT frames, and preview MP4s remain excluded).

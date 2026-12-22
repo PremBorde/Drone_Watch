@@ -18,6 +18,7 @@ COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/app ./app
+COPY backend/data/prerecorded ./data/prerecorded
 COPY --from=frontend-builder /app/frontend/dist ./static
 
 RUN mkdir -p /app/data
