@@ -1,29 +1,37 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowUp, ArrowUpRight, Bot, FileText, RotateCcw } from 'lucide-react'
 import { askAnalyst, fetchSummary } from '../api.js'
 
-const SAMPLE_QUESTIONS = [
-  'Did the blue Ford F150 enter twice today? Cite frame IDs.',
-  'Summarize the midnight main gate incident and alert frame.',
-  'Was the emergency exit blocked or just passed through?',
+const SUGGESTED_PROMPTS = [
+  'Did the blue Ford F150 enter twice?',
+  'Summarize the midnight alert.',
+  'Was the emergency exit blocked?',
 ]
 
 function renderInline(text, keyPrefix) {
-  // Safely render **bold** and `code` inline tokens without dangerouslySetInnerHTML
-  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  const tokens = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g)
   return tokens.map((tok, i) => {
     const key = `${keyPrefix}-${i}`
     if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
       return (
-        <strong key={key} className="font-semibold text-white">
+        <strong key={key} className="font-semibold text-[#1a1d1e]">
           {tok.slice(2, -2)}
         </strong>
+      )
+    }
+    if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
+      return (
+        <em key={key} className="italic text-[#6e685e]">
+          {tok.slice(1, -1)}
+        </em>
       )
     }
     if (tok.startsWith('`') && tok.endsWith('`') && tok.length > 2) {
       return (
         <code
           key={key}
-          className="break-all rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[11px] text-sky-300"
+          className="break-all rounded bg-[#ebe3d3]/80 px-1 py-0.5 font-mono text-[11px] text-[#1b4d3e]"
         >
           {tok.slice(1, -1)}
         </code>
@@ -42,7 +50,7 @@ function SafeMarkdown({ text }) {
   const flushList = () => {
     if (listItems.length > 0) {
       blocks.push(
-        <ul key={`ul-${blocks.length}`} className="my-1.5 list-disc space-y-1 pl-5">
+        <ul key={`ul-${blocks.length}`} className="my-1.5 list-disc space-y-1 pl-4">
           {listItems.map((item, idx) => (
             <li key={idx} className="break-words">
               {renderInline(item, `li-${blocks.length}-${idx}`)}
@@ -55,8 +63,7 @@ function SafeMarkdown({ text }) {
   }
 
   for (let i = 0; i < lines.length; i += 1) {
-    const raw = lines[i]
-    const trimmed = raw.trim()
+    const trimmed = lines[i].trim()
     if (!trimmed) {
       flushList()
       continue
@@ -79,176 +86,259 @@ function SafeMarkdown({ text }) {
 
 export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFrame }) {
   const [question, setQuestion] = useState('')
-  const [asking, setAsking] = useState(false)
-  const [summarizing, setSummarizing] = useState(false)
-  const [summary, setSummary] = useState(null)
-  const [answer, setAnswer] = useState(null)
-  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [messages, setMessages] = useState([])
+  const endRef = useRef(null)
+  const idRef = useRef(0)
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [messages, busy])
+
+  function pushMessage(msg) {
+    idRef.current += 1
+    setMessages((prev) => [...prev, { id: idRef.current, ...msg }])
+  }
 
   async function handleSummarize() {
-    setSummarizing(true)
-    setError(null)
+    if (busy) return
+    pushMessage({ role: 'user', text: 'Give me a one-sentence summary.' })
+    setBusy(true)
     try {
       const res = await fetchSummary(selectedScenario)
-      setSummary(res)
+      pushMessage({
+        role: 'assistant',
+        text: res.summary,
+        cited_frame_ids: res.cited_frame_ids || [],
+        meta: res.ai_used ? 'Gemini summary' : 'Deterministic summary',
+      })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate summary')
+      pushMessage({
+        role: 'error',
+        text: err instanceof Error ? err.message : 'Unable to generate summary.',
+      })
     } finally {
-      setSummarizing(false)
+      setBusy(false)
     }
   }
 
   async function handleAsk(text) {
     const q = (text ?? question).trim()
-    if (!q) return
-    setQuestion(q)
-    setAsking(true)
-    setError(null)
+    if (!q || busy) return
+    setQuestion('')
+    pushMessage({ role: 'user', text: q })
+    setBusy(true)
     try {
       const res = await askAnalyst({
         question: q,
         scenario_id: selectedScenario || null,
       })
-      setAnswer(res)
+      pushMessage({
+        role: 'assistant',
+        text: res.answer,
+        cited_frame_ids: res.cited_frame_ids || [],
+        meta: res.ai_used
+          ? res.tools_called?.length
+            ? `Read via ${res.tools_called.join(', ')}`
+            : 'Gemini'
+          : 'Fallback mode',
+      })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'AI analyst request failed')
+      pushMessage({
+        role: 'error',
+        text: err instanceof Error ? err.message : 'Analyst request failed.',
+      })
     } finally {
-      setAsking(false)
+      setBusy(false)
     }
   }
 
   return (
-    <section className="mt-5 min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-indigo-300">
-              AI Security Analyst (Read-Only · LangGraph + Gemini)
-            </h2>
-            <span
-              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${
-                aiConfigured
-                  ? 'border-indigo-700/70 bg-indigo-950/60 text-indigo-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-400'
-              }`}
-            >
-              {aiConfigured ? 'Gemini Ready' : 'Fallback Mode (No Key)'}
-            </span>
+    <section
+      id="analyst-section"
+      aria-label="Ask the analyst"
+      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#dbd0bd] bg-[#fafaf7]"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-[#ebe3d3] px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1b4d3e] text-[#fafaf7]">
+            <Bot className="h-4 w-4" />
+          </span>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-sm font-semibold leading-tight text-[#1a1d1e]">Analyst</h2>
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${aiConfigured ? 'bg-[#16a34a]' : 'bg-[#c8bca6]'}`}
+                title={aiConfigured ? 'Gemini connected' : 'Fallback mode'}
+              />
+            </div>
+            <p className="text-[11px] text-[#6e685e]">
+              {aiConfigured ? 'Read-only · cites frames' : 'Fallback mode · read-only'}
+            </p>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
-            Uses 3 read-only tools (search events, get evidence, summarize) and cites exact frame
-            IDs. Never decides alerts.
-          </p>
         </div>
-        <button
-          type="button"
-          onClick={handleSummarize}
-          disabled={summarizing}
-          className="rounded-lg border border-indigo-600/70 bg-indigo-950/60 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-900/60 disabled:opacity-50"
-        >
-          {summarizing ? 'Summarizing…' : 'One-Sentence Summary'}
-        </button>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleSummarize}
+            disabled={busy}
+            className="inline-flex items-center gap-1 rounded-full border border-[#dbd0bd] bg-[#f5f1e8] px-2.5 py-1 text-[11px] font-medium text-[#1a1d1e] hover:bg-[#ebe3d3] disabled:opacity-40"
+          >
+            <FileText className="h-3 w-3 text-[#1b4d3e]" />
+            Summary
+          </button>
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMessages([])}
+              disabled={busy}
+              aria-label="Clear conversation"
+              title="Clear conversation"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#6e685e] hover:bg-[#ebe3d3] hover:text-[#1a1d1e] disabled:opacity-40"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {summary && (
-        <div className="mt-3 min-w-0 overflow-hidden rounded-lg border border-indigo-900/70 bg-slate-950/70 p-3 text-xs text-slate-200">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
-              {summary.ai_used ? 'Gemini Summary' : 'Deterministic Fallback Summary'}
-            </span>
-            {summary.cited_frame_ids?.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {summary.cited_frame_ids.map((fid) => (
-                  <button
-                    key={fid}
-                    type="button"
-                    onClick={() => onCiteFrame?.(fid)}
-                    className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-sky-300 hover:border-sky-500"
-                  >
-                    {fid}
-                  </button>
-                ))}
+      {/* Chat Thread Body */}
+      <div className="min-h-[190px] max-h-[340px] flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        {messages.length === 0 ? (
+          <div className="flex h-full flex-col justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6f0ec] text-[#1b4d3e]">
+                <Bot className="h-3.5 w-3.5" />
+              </span>
+              <div className="rounded-2xl rounded-tl-sm border border-[#ebe3d3] bg-[#f5f1e8] px-3.5 py-2.5 text-xs leading-relaxed text-[#3a3c3d]">
+                Ask me about vehicle visits, alerts, or frame evidence. Every claim links back to
+                an indexed frame ID.
               </div>
-            )}
-          </div>
-          <div className="mt-1.5">
-            <SafeMarkdown text={summary.summary} />
-          </div>
-        </div>
-      )}
+            </div>
 
+            <div className="space-y-1.5 pl-8">
+              {SUGGESTED_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => handleAsk(prompt)}
+                  disabled={busy}
+                  className="group flex w-full items-center justify-between gap-2 rounded-lg border border-[#dbd0bd] bg-white px-3 py-2 text-left text-xs font-medium text-[#3a3c3d] hover:border-[#1b4d3e]/50 hover:bg-[#f5f1e8] hover:text-[#1a1d1e] disabled:opacity-40"
+                >
+                  <span>{prompt}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#a39782] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1b4d3e]" />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <AnimatePresence initial={false}>
+            {messages.map((m) => (
+              <motion.div
+                key={m.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={m.role === 'user' ? 'flex justify-end' : 'flex items-start gap-2.5'}
+              >
+                {m.role === 'user' ? (
+                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#1b4d3e] px-3.5 py-2 text-xs leading-relaxed text-[#fafaf7]">
+                    {m.text}
+                  </div>
+                ) : m.role === 'error' ? (
+                  <>
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
+                      <Bot className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="max-w-[88%] rounded-2xl rounded-tl-sm border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-800">
+                      {m.text}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6f0ec] text-[#1b4d3e]">
+                      <Bot className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="min-w-0 max-w-[88%] space-y-2">
+                      <div className="rounded-2xl rounded-tl-sm border border-[#dbd0bd] bg-[#f5f1e8] px-3.5 py-2.5 text-xs text-[#1a1d1e]">
+                        <SafeMarkdown text={m.text} />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 px-1">
+                        {m.meta && (
+                          <span className="text-[10px] font-medium text-[#6e685e]">{m.meta}</span>
+                        )}
+                        {m.cited_frame_ids?.length > 0 &&
+                          m.cited_frame_ids.map((fid) => (
+                            <button
+                              key={fid}
+                              type="button"
+                              onClick={() => onCiteFrame?.(fid)}
+                              className="rounded border border-[#dbd0bd] bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#1b4d3e] hover:border-[#1b4d3e] hover:bg-[#e6f0ec]"
+                            >
+                              {fid}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        )}
+
+        {busy && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex items-center gap-2.5"
+          >
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#e6f0ec] text-[#1b4d3e]">
+              <Bot className="h-3.5 w-3.5" />
+            </span>
+            <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border border-[#ebe3d3] bg-[#f5f1e8] px-3.5 py-2.5">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1b4d3e]/70" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1b4d3e]/50 [animation-delay:150ms]" />
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1b4d3e]/30 [animation-delay:300ms]" />
+            </div>
+          </motion.div>
+        )}
+
+        <div ref={endRef} />
+      </div>
+
+      {/* Anchored Composer */}
       <form
         onSubmit={(e) => {
           e.preventDefault()
           handleAsk()
         }}
-        className="mt-3 flex flex-wrap gap-2"
+        className="border-t border-[#ebe3d3] bg-[#fafaf7] p-3"
       >
-        <input
-          type="text"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask a follow-up question (e.g., Show truck visits with frame IDs)…"
-          className="min-w-[240px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={asking || !question.trim()}
-          className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
-        >
-          {asking ? 'Thinking…' : 'Ask Analyst'}
-        </button>
-      </form>
-
-      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
-        <span className="text-slate-500">Try:</span>
-        {SAMPLE_QUESTIONS.map((sq) => (
+        <div className="flex items-center gap-2 rounded-full border border-[#dbd0bd] bg-white py-1.5 pl-4 pr-1.5 focus-within:border-[#1b4d3e]">
+          <label htmlFor="analyst-question" className="sr-only">
+            Ask a question
+          </label>
+          <input
+            id="analyst-question"
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Message analyst…"
+            className="min-w-0 flex-1 bg-transparent text-xs text-[#1a1d1e] placeholder-[#6e685e] focus:outline-none"
+          />
           <button
-            key={sq}
-            type="button"
-            onClick={() => handleAsk(sq)}
-            disabled={asking}
-            className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-300 hover:border-indigo-500 hover:text-indigo-200 disabled:opacity-50"
+            type="submit"
+            disabled={busy || !question.trim()}
+            aria-label="Send message"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1b4d3e] text-[#fafaf7] hover:bg-[#143a2e] disabled:bg-[#ebe3d3] disabled:text-[#a39782]"
           >
-            {sq}
+            <ArrowUp className="h-3.5 w-3.5" />
           </button>
-        ))}
-      </div>
-
-      {error && (
-        <div className="mt-3 rounded-lg border border-rose-800 bg-rose-950/50 p-3 text-xs break-words text-rose-200">
-          {error}
         </div>
-      )}
-
-      {answer && (
-        <div className="mt-3 min-w-0 overflow-hidden rounded-lg border border-slate-700/80 bg-slate-950/70 p-3.5 text-xs text-slate-200">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
-            <span className={answer.ai_used ? 'text-indigo-300' : 'text-amber-300'}>
-              {answer.ai_used
-                ? `Gemini (${answer.model}) · Tools: ${answer.tools_called?.join(', ') || 'none'}`
-                : 'AI Unavailable — Deterministic Fallback'}
-            </span>
-            {answer.cited_frame_ids?.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {answer.cited_frame_ids.map((fid) => (
-                  <button
-                    key={fid}
-                    type="button"
-                    onClick={() => onCiteFrame?.(fid)}
-                    className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-sky-300 hover:border-sky-500"
-                  >
-                    {fid}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="mt-2">
-            <SafeMarkdown text={answer.answer} />
-          </div>
-        </div>
-      )}
+      </form>
     </section>
   )
 }

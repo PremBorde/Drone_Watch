@@ -44,6 +44,30 @@ export function ingestScenarioJson(rawJsonString) {
   })
 }
 
+export function fetchFramesPage(params = {}) {
+  const qs = new URLSearchParams()
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && String(v).trim() !== '') {
+      qs.set(k, String(v).trim())
+    }
+  })
+  const query = qs.toString()
+  return requestJson(`/api/frames${query ? `?${query}` : ''}`)
+}
+
+export function fetchFramesForScenario(scenarioId, limit = 500, includeObservations = false) {
+  return fetchFramesPage({
+    scenario_id: scenarioId,
+    limit,
+    include_observations: includeObservations ? 'true' : undefined,
+  })
+}
+
+export function fetchEventsForScenario(scenarioId) {
+  const qs = scenarioId ? `?scenario_id=${encodeURIComponent(scenarioId)}` : ''
+  return requestJson(`/api/events${qs}`)
+}
+
 export function fetchSummary(scenarioId) {
   const qs = scenarioId ? `?scenario_id=${encodeURIComponent(scenarioId)}` : ''
   return requestJson(`/api/agent/summary${qs}`)

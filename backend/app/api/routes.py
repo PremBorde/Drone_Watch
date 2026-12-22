@@ -113,23 +113,48 @@ async def ingest_scenario_endpoint(request: Request) -> dict[str, Any]:
 async def list_frames(
     request: Request,
     scenario_id: str | None = None,
+    source: str | None = None,
     start_time: str | None = None,
     end_time: str | None = None,
     object_type: str | None = None,
+    zone: str | None = None,
     query: str | None = None,
     limit: int = Query(default=200, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
+    include_observations: bool = False,
 ) -> dict[str, Any]:
-    """Browse indexed frames including empty frames."""
+    """Browse indexed frames including empty frames, with exact total count and pagination."""
     db = _get_db(request)
+    start_epoch = _parse_iso_epoch(start_time, "start_time")
+    end_epoch = _parse_iso_epoch(end_time, "end_time")
+    total = db.count_frames(
+        scenario_id=scenario_id,
+        source=source,
+        start_epoch=start_epoch,
+        end_epoch=end_epoch,
+        object_type=object_type,
+        zone=zone,
+        query=query,
+    )
     frames = db.query_frames(
         scenario_id=scenario_id,
-        start_epoch=_parse_iso_epoch(start_time, "start_time"),
-        end_epoch=_parse_iso_epoch(end_time, "end_time"),
+        source=source,
+        start_epoch=start_epoch,
+        end_epoch=end_epoch,
         object_type=object_type,
+        zone=zone,
         query=query,
         limit=limit,
+        offset=offset,
+        include_observations=include_observations,
     )
-    return {"count": len(frames), "frames": frames}
+    return {
+        "count": len(frames),
+        "total_frames": total,
+        "offset": offset,
+        "limit": limit,
+        "frames": frames,
+    }
 
 
 @router.get("/events")
@@ -186,6 +211,7 @@ async def list_alerts(
 async def combined_search(
     request: Request,
     scenario_id: str | None = None,
+    source: str | None = None,
     start_time: str | None = None,
     end_time: str | None = None,
     object_type: str | None = None,
@@ -193,19 +219,33 @@ async def combined_search(
     color: str | None = None,
     model: str | None = None,
     q: str | None = None,
+    limit: int = Query(default=100, ge=1, le=1000),
+    offset: int = Query(default=0, ge=0),
 ) -> dict[str, Any]:
     """Combined deterministic search across frames, events, and alerts (works without AI)."""
     db = _get_db(request)
     start_epoch = _parse_iso_epoch(start_time, "start_time")
     end_epoch = _parse_iso_epoch(end_time, "end_time")
 
-    frames = db.query_frames(
+    total_frames = db.count_frames(
         scenario_id=scenario_id,
+        source=source,
         start_epoch=start_epoch,
         end_epoch=end_epoch,
         object_type=object_type,
+        zone=zone,
         query=q,
-        limit=200,
+    )
+    frames = db.query_frames(
+        scenario_id=scenario_id,
+        source=source,
+        start_epoch=start_epoch,
+        end_epoch=end_epoch,
+        object_type=object_type,
+        zone=zone,
+        query=q,
+        limit=limit,
+        offset=offset,
     )
     events = db.query_events(
         scenario_id=scenario_id,
@@ -224,10 +264,15 @@ async def combined_search(
         object_type=object_type,
         query=q,
     )
+    if source:
+        sc_map = {s["scenario_id"]: s["source"] for s in db.list_scenarios()}
+        events = [e for e in events if sc_map.get(e["scenario_id"], "").lower() == source.lower()]
+        alerts = [a for a in alerts if sc_map.get(a["scenario_id"], "").lower() == source.lower()]
     return {
         "ai_used": False,
         "filters": {
             "scenario_id": scenario_id,
+            "source": source,
             "start_time": start_time,
             "end_time": end_time,
             "object_type": object_type,
@@ -239,6 +284,9 @@ async def combined_search(
         "events_count": len(events),
         "alerts_count": len(alerts),
         "frames_count": len(frames),
+        "total_frames": total_frames,
+        "offset": offset,
+        "limit": limit,
         "events": events,
         "alerts": alerts,
         "frames": frames,

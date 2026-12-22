@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS observations (
     notes TEXT,
     label_source TEXT NOT NULL,
     display_label TEXT NOT NULL,
+    bbox_norm_json TEXT,
     UNIQUE(scenario_id, frame_id, object_type, zone, track_id, color, model),
     FOREIGN KEY(scenario_id) REFERENCES scenarios(scenario_id) ON DELETE CASCADE
 );
@@ -144,6 +145,13 @@ class Database:
     def init_schema(self) -> None:
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            # Additive migration for existing DB files without bbox_norm_json
+            cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(observations)").fetchall()
+            }
+            if "bbox_norm_json" not in cols:
+                conn.execute("ALTER TABLE observations ADD COLUMN bbox_norm_json TEXT")
 
     def scenario_exists(self, scenario_id: str) -> bool:
         with self.connect() as conn:
@@ -307,14 +315,16 @@ class Database:
                     frames_skipped += 1
 
             for row in observation_rows:
+                if len(row) == 14:
+                    row = (*row, None)
                 cursor = conn.execute(
                     """
                     INSERT OR IGNORE INTO observations (
                         scenario_id, frame_id, timestamp, timestamp_epoch,
                         object_type, zone, track_id, color, model, stationary,
-                        confidence, notes, label_source, display_label
+                        confidence, notes, label_source, display_label, bbox_norm_json
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     row,
                 )
@@ -482,26 +492,33 @@ class Database:
             result.append(item)
         return result
 
-    def query_frames(
+    def _build_frame_where(
         self,
         scenario_id: str | None = None,
+        source: str | None = None,
         start_epoch: float | None = None,
         end_epoch: float | None = None,
         object_type: str | None = None,
+        zone: str | None = None,
         query: str | None = None,
-        limit: int = 200,
-    ) -> list[dict[str, Any]]:
+    ) -> tuple[str, list[Any]]:
         clauses: list[str] = []
         params: list[Any] = []
         if scenario_id:
             clauses.append("f.scenario_id = ?")
             params.append(scenario_id)
+        if source:
+            clauses.append("LOWER(f.source) = LOWER(?)")
+            params.append(source)
         if start_epoch is not None:
             clauses.append("f.timestamp_epoch >= ?")
             params.append(start_epoch)
         if end_epoch is not None:
             clauses.append("f.timestamp_epoch <= ?")
             params.append(end_epoch)
+        if zone:
+            clauses.append("LOWER(f.location) = LOWER(?)")
+            params.append(zone)
         if object_type:
             clauses.append(
                 """
@@ -520,23 +537,107 @@ class Database:
             params.extend([like, like, like])
 
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        params.append(limit)
+        return where, params
+
+    def count_frames(
+        self,
+        scenario_id: str | None = None,
+        source: str | None = None,
+        start_epoch: float | None = None,
+        end_epoch: float | None = None,
+        object_type: str | None = None,
+        zone: str | None = None,
+        query: str | None = None,
+    ) -> int:
+        where, params = self._build_frame_where(
+            scenario_id=scenario_id,
+            source=source,
+            start_epoch=start_epoch,
+            end_epoch=end_epoch,
+            object_type=object_type,
+            zone=zone,
+            query=query,
+        )
+        with self.connect() as conn:
+            row = conn.execute(
+                f"SELECT COUNT(*) AS cnt FROM frames f {where}",
+                params,
+            ).fetchone()
+            return int(row["cnt"]) if row else 0
+
+    def query_frames(
+        self,
+        scenario_id: str | None = None,
+        source: str | None = None,
+        start_epoch: float | None = None,
+        end_epoch: float | None = None,
+        object_type: str | None = None,
+        zone: str | None = None,
+        query: str | None = None,
+        limit: int = 200,
+        offset: int = 0,
+        include_observations: bool = False,
+    ) -> list[dict[str, Any]]:
+        where, params = self._build_frame_where(
+            scenario_id=scenario_id,
+            source=source,
+            start_epoch=start_epoch,
+            end_epoch=end_epoch,
+            object_type=object_type,
+            zone=zone,
+            query=query,
+        )
+        query_params = [*params, limit, offset]
         with self.connect() as conn:
             rows = conn.execute(
                 f"""
                 SELECT f.* FROM frames f
                 {where}
                 ORDER BY f.timestamp_epoch ASC, f.frame_id ASC
-                LIMIT ?
+                LIMIT ? OFFSET ?
                 """,
-                params,
+                query_params,
             ).fetchall()
             out: list[dict[str, Any]] = []
+            keys: list[tuple[str, str]] = []
             for r in rows:
                 d = dict(r)
                 d["telemetry"] = json.loads(d["telemetry_json"]) if d["telemetry_json"] else None
                 del d["telemetry_json"]
                 out.append(d)
+                keys.append((d["scenario_id"], d["frame_id"]))
+
+            if include_observations and out:
+                obs_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}
+                sc_ids = sorted({k[0] for k in keys})
+                placeholders = ",".join("?" for _ in sc_ids)
+                obs_rows = conn.execute(
+                    f"""
+                    SELECT scenario_id, frame_id, object_type, zone, track_id, color, model,
+                           stationary, confidence, notes, label_source, display_label,
+                           bbox_norm_json
+                    FROM observations
+                    WHERE scenario_id IN ({placeholders})
+                    ORDER BY id ASC
+                    """,
+                    sc_ids,
+                ).fetchall()
+                key_set = set(keys)
+                for obs in obs_rows:
+                    k = (obs["scenario_id"], obs["frame_id"])
+                    if k not in key_set:
+                        continue
+                    od = dict(obs)
+                    od["stationary"] = bool(od["stationary"])
+                    od["bbox_norm"] = (
+                        json.loads(od["bbox_norm_json"]) if od.get("bbox_norm_json") else None
+                    )
+                    del od["bbox_norm_json"]
+                    obs_by_key.setdefault(k, []).append(od)
+                for item in out:
+                    item["observations"] = obs_by_key.get(
+                        (item["scenario_id"], item["frame_id"]), []
+                    )
             return out
 
     def query_events(

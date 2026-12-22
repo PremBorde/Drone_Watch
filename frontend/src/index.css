@@ -1,1 +1,54 @@
 @import "tailwindcss";
+
+/* Warm editorial palette inspired by rezifi.com: parchment + forest pine + Geist */
+:root {
+  --bg: #f5f1e8;
+  --bg-deep: #ebe3d3;
+  --surface: #fafaf7;
+  --text: #1a1d1e;
+  --text-secondary: #3a3c3d;
+  --text-muted: #6e685e;
+  --border: #dbd0bd;
+  --primary: #1b4d3e;
+  --primary-bright: #16a34a;
+  --primary-foreground: #fafaf7;
+  --warm: #f4a259;
+  --ring: #1b4d3e;
+}
+
+@theme {
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:not(:disabled) {
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(0.5px);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

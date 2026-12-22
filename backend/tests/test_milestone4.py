@@ -170,3 +170,79 @@ def test_iou_bounding_box_evaluator_math() -> None:
     assert res["overall"]["mean_iou"] > 0.9
     md = render_markdown_report(res)
     assert "Mean IoU" in md
+
+
+def test_frames_pagination_and_bbox_norm_persistence(tmp_path: Path) -> None:
+    """Verify total_frames pagination, source filtering, and bbox_norm persistence."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    db_path = tmp_path / "paginate.db"
+    db = Database(db_path)
+    db.init_schema()
+
+    payload = {
+        "scenario_id": "clip-bbox-test",
+        "name": "BBox test",
+        "source": "prerecorded",
+        "description": "Test bbox_norm persistence",
+        "frames": [
+            {
+                "frame_id": f"f-{i:03d}",
+                "timestamp": f"2026-12-22T10:00:{i:02d}+05:30",
+                "observations": (
+                    [
+                        {
+                            "track_id": "t1",
+                            "object_type": "car",
+                            "zone": "parking_lot",
+                            "confidence": 0.88,
+                            "bbox_norm": [0.1, 0.2, 0.3, 0.4],
+                            "stationary": False,
+                        }
+                    ]
+                    if i % 2 == 0
+                    else []
+                ),
+            }
+            for i in range(5)
+        ],
+    }
+    scenario = ScenarioInput.model_validate(payload)
+    ingest_scenario(db, scenario)
+
+    assert db.count_frames(scenario_id="clip-bbox-test") == 5
+    page = db.query_frames(
+        scenario_id="clip-bbox-test",
+        source="prerecorded",
+        limit=2,
+        offset=2,
+        include_observations=True,
+    )
+    assert len(page) == 2
+    assert [f["frame_id"] for f in page] == ["f-002", "f-003"]
+    assert page[0]["observations"][0]["bbox_norm"] == [0.1, 0.2, 0.3, 0.4]
+    assert page[1]["observations"] == []
+
+    # Verify API response shape via live TestClient route
+    app = create_app()
+    with TestClient(app) as client:
+        app.state.db = db
+        resp = client.get(
+            "/api/frames",
+            params={
+                "scenario_id": "clip-bbox-test",
+                "source": "prerecorded",
+                "limit": 2,
+                "offset": 0,
+                "include_observations": "true",
+            },
+        )
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["total_frames"] == 5
+        assert data["offset"] == 0
+        assert data["limit"] == 2
+        assert len(data["frames"]) == 2
+        assert data["frames"][0]["observations"][0]["bbox_norm"] == [0.1, 0.2, 0.3, 0.4]

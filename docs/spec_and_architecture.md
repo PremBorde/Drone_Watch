@@ -33,7 +33,9 @@ Telemetry + Frame Observations (JSON: simulated or preprocessed detections)
         ├──▶ [api]    FastAPI endpoints (health, ingest, replay, search, events, alerts)
         │       │
         │       ▼
-        │    [React + Vite + Tailwind Dashboard]
+        │    [React + Vite + Tailwind Command Center]
+        │    (Top nav: Overview · Video Intelligence · Investigations · Simulation Lab)
+        │    (Collapsible right panel: Incidents · Evidence · Analyst)
         │
         └──▶ [agent]  Optional LangGraph + Gemini analyst (Milestone 5, read-only tools)
 ```

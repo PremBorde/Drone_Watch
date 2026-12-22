@@ -72,7 +72,7 @@ def ingest_scenario(
             )
         )
 
-        for obs in normalized:
+        for obs_in, obs in zip(frame.observations, normalized, strict=False):
             observation_rows.append(
                 (
                     scenario.scenario_id,
@@ -89,6 +89,7 @@ def ingest_scenario(
                     obs.notes,
                     obs.label_source,
                     obs.display_label,
+                    json.dumps(obs_in.bbox_norm) if obs_in.bbox_norm else None,
                 )
             )
 

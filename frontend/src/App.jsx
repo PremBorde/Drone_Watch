@@ -1,5 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MotionConfig } from 'framer-motion'
 import {
+  Activity,
+  Bot,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Check,
+  Film,
+  FlaskConical,
+  LayoutDashboard,
+  PanelRightClose,
+  PanelRightOpen,
+  Plus,
+  Search,
+  ShieldAlert,
+} from 'lucide-react'
+import {
+  fetchFramesForScenario,
   fetchHealth,
   fetchScenarios,
   ingestScenarioJson,
@@ -8,78 +26,125 @@ import {
 } from './api.js'
 import AnalystPanel from './components/AnalystPanel.jsx'
 import IngestModal from './components/IngestModal.jsx'
-import ReplayPanel from './components/ReplayPanel.jsx'
+import InteractiveTimeline from './components/InteractiveTimeline.jsx'
+import InvestigationsView from './components/InvestigationsView.jsx'
+import PropertySchematic from './components/PropertySchematic.jsx'
+import SimulationLabView from './components/SimulationLabView.jsx'
+import VideoIntelligence from './components/VideoIntelligence.jsx'
+import {
+  formatDuration,
+  formatIncidentTitle,
+  formatIst,
+  formatSourceLabel,
+  formatZone,
+  sortAlertsByPriority,
+} from './utils/format.js'
 
-function formatIst(iso) {
-  if (!iso) return '—'
-  try {
-    return new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    }).format(new Date(iso))
-  } catch {
-    return iso
-  }
-}
-
-function sourceBadgeStyle(source) {
-  if (source === 'simulated') return 'border-amber-700/70 bg-amber-950/60 text-amber-300'
-  if (source === 'prerecorded') return 'border-emerald-700/70 bg-emerald-950/60 text-emerald-300'
-  if (source === 'reviewer_input') return 'border-sky-700/70 bg-sky-950/60 text-sky-300'
-  return 'border-slate-700 bg-slate-800 text-slate-300'
-}
+const NAV_ITEMS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'video', label: 'Video Intelligence', icon: Film },
+  { id: 'investigations', label: 'Investigations', icon: Search },
+  { id: 'simulation', label: 'Simulation Lab', icon: FlaskConical },
+]
 
 export default function App() {
+  const [activePage, setActivePage] = useState('overview')
+  const [rightOpen, setRightOpen] = useState(true)
+  const [rightTab, setRightTab] = useState('incidents') // incidents | evidence | analyst
+
   const [health, setHealth] = useState(null)
   const [scenarios, setScenarios] = useState([])
   const [selectedScenario, setSelectedScenario] = useState('')
-  const [filters, setFilters] = useState({ object_type: '', zone: '', q: '' })
-  const [results, setResults] = useState({ alerts: [], events: [], frames: [] })
+  const [statusOpen, setStatusOpen] = useState(false)
+
+  const [workspaceData, setWorkspaceData] = useState({ alerts: [], events: [], frames: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const [selectedAlertId, setSelectedAlertId] = useState(null)
+  const [selectedEventId, setSelectedEventId] = useState(null)
+  const [selectedZoneOverride, setSelectedZoneOverride] = useState(null)
+
+  // Evidence inspector state (inside collapsible right panel)
+  const [evidenceTarget, setEvidenceTarget] = useState({ scenarioId: null, frameId: null, alert: null })
+  const [evidenceFrames, setEvidenceFrames] = useState([])
+  const [evidenceLoading, setEvidenceLoading] = useState(false)
+  const [evidenceError, setEvidenceError] = useState(null)
+  const [copiedFid, setCopiedFid] = useState(false)
+
+  // Simulation Lab replay state
   const [replayResult, setReplayResult] = useState(null)
   const [replaying, setReplaying] = useState(false)
+  const [replayError, setReplayError] = useState(null)
 
-  const [selectedEvent, setSelectedEvent] = useState(null)
-  const [focusedFrameId, setFocusedFrameId] = useState(null)
+  // Add scenario modal
   const [ingestOpen, setIngestOpen] = useState(false)
   const [ingestNotice, setIngestNotice] = useState(null)
 
-  const loadResults = useCallback(async (scenarioId, activeFilters) => {
-    const data = await searchData({
-      scenario_id: scenarioId || undefined,
-      object_type: activeFilters.object_type || undefined,
-      zone: activeFilters.zone || undefined,
-      q: activeFilters.q || undefined,
-    })
-    setResults(data)
-    setSelectedEvent(null)
-    setFocusedFrameId(null)
+  const reqRef = useRef(0)
+
+  const refreshWorkspace = useCallback(async (scenarioId) => {
+    const reqId = ++reqRef.current
+    const data = await searchData({ scenario_id: scenarioId || undefined, limit: 200 })
+    if (reqId !== reqRef.current) return null
+    setWorkspaceData(data)
+    const sorted = sortAlertsByPriority(data.alerts)
+    setSelectedAlertId(sorted[0]?.alert_id ?? null)
+    setSelectedEventId(sorted[0]?.event_id ?? data.events[data.events.length - 1]?.event_id ?? null)
+    setSelectedZoneOverride(null)
+    return data
+  }, [])
+
+  const loadInitial = useCallback(async () => {
+    const reqId = ++reqRef.current
+    try {
+      const [h, sc, data] = await Promise.all([
+        fetchHealth(),
+        fetchScenarios(),
+        searchData({ limit: 200 }),
+      ])
+      if (reqId !== reqRef.current) return
+      setHealth(h)
+      setScenarios(sc.scenarios || [])
+      setWorkspaceData(data)
+      const sorted = sortAlertsByPriority(data.alerts)
+      setSelectedAlertId(sorted[0]?.alert_id ?? null)
+      setSelectedEventId(sorted[0]?.event_id ?? data.events[data.events.length - 1]?.event_id ?? null)
+      setError(null)
+    } catch (err) {
+      if (reqId !== reqRef.current) return
+      setError(err instanceof Error ? err.message : 'Unable to reach DroneWatch API')
+    } finally {
+      if (reqId === reqRef.current) setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
     let active = true
     async function init() {
+      const reqId = ++reqRef.current
       try {
-        const [h, sc] = await Promise.all([fetchHealth(), fetchScenarios()])
-        const data = await searchData({})
-        if (!active) return
+        const [h, sc, data] = await Promise.all([
+          fetchHealth(),
+          fetchScenarios(),
+          searchData({ limit: 200 }),
+        ])
+        if (!active || reqId !== reqRef.current) return
         setHealth(h)
         setScenarios(sc.scenarios || [])
-        setResults(data)
+        setWorkspaceData(data)
+        const sorted = sortAlertsByPriority(data.alerts)
+        setSelectedAlertId(sorted[0]?.alert_id ?? null)
+        setSelectedEventId(
+          sorted[0]?.event_id ?? data.events[data.events.length - 1]?.event_id ?? null,
+        )
         setError(null)
       } catch (err) {
-        if (active) {
+        if (active && reqId === reqRef.current) {
           setError(err instanceof Error ? err.message : 'Unable to reach DroneWatch API')
         }
       } finally {
-        if (active) setLoading(false)
+        if (active && reqId === reqRef.current) setLoading(false)
       }
     }
     init()
@@ -91,43 +156,68 @@ export default function App() {
   async function handleScenarioChange(nextScenario) {
     setSelectedScenario(nextScenario)
     setReplayResult(null)
+    setReplayError(null)
+    setError(null)
     try {
-      await loadResults(nextScenario, filters)
+      await refreshWorkspace(nextScenario)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load scenario')
     }
   }
 
-  async function handleSearchSubmit(e) {
-    e?.preventDefault()
-    setError(null)
+  async function handleInspectFrame(scenarioId, frameId, alertObj = null) {
+    setRightOpen(true)
+    setRightTab('evidence')
+    setEvidenceTarget({ scenarioId, frameId, alert: alertObj })
+    setEvidenceLoading(true)
+    setEvidenceError(null)
     try {
-      await loadResults(selectedScenario, filters)
+      const res = await fetchFramesForScenario(scenarioId, 500, true)
+      setEvidenceFrames(res.frames || [])
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Search failed')
+      setEvidenceError(err instanceof Error ? err.message : 'Unable to load scenario frames')
+    } finally {
+      setEvidenceLoading(false)
     }
   }
 
-  async function applyQuickFilter(nextScenario, nextFilters) {
-    setSelectedScenario(nextScenario)
-    setFilters(nextFilters)
-    setReplayResult(null)
-    setError(null)
+  async function handleCiteFrame(frameId) {
+    const match = workspaceData.frames.find((f) => f.frame_id === frameId)
+    if (match) {
+      await handleInspectFrame(match.scenario_id, frameId, null)
+      return
+    }
+    if (selectedScenario) {
+      await handleInspectFrame(selectedScenario, frameId, null)
+      return
+    }
     try {
-      await loadResults(nextScenario, nextFilters)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Filter failed')
+      const res = await searchData({ q: frameId, limit: 20 })
+      const exact = res.frames.find((f) => f.frame_id === frameId)
+      if (exact) {
+        await handleInspectFrame(exact.scenario_id, frameId, null)
+      } else {
+        setRightOpen(true)
+        setRightTab('evidence')
+        setEvidenceTarget({ scenarioId: 'all', frameId, alert: null })
+        setEvidenceFrames([])
+      }
+    } catch {
+      setRightOpen(true)
+      setRightTab('evidence')
+      setEvidenceTarget({ scenarioId: 'all', frameId, alert: null })
+      setEvidenceFrames([])
     }
   }
 
   async function handleReplay(payload) {
     setReplaying(true)
-    setError(null)
+    setReplayError(null)
     try {
       const res = await replayWithThresholds(payload)
       setReplayResult(res)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Replay failed')
+      setReplayError(err instanceof Error ? err.message : 'Replay failed')
     } finally {
       setReplaying(false)
     }
@@ -139,466 +229,660 @@ export default function App() {
     setScenarios(sc.scenarios || [])
     setSelectedScenario(result.scenario_id)
     setReplayResult(null)
-    await loadResults(result.scenario_id, { object_type: '', zone: '', q: '' })
+    setReplayError(null)
+    await refreshWorkspace(result.scenario_id)
     return result
   }
 
-  const activeAlerts = replayResult ? replayResult.alerts : results.alerts
-  const alertFrameSet = useMemo(
-    () => new Set(activeAlerts.map((a) => `${a.scenario_id}:${a.triggered_frame_id}`)),
-    [activeAlerts],
+  const sortedAlerts = useMemo(
+    () => sortAlertsByPriority(workspaceData.alerts),
+    [workspaceData.alerts],
   )
 
-  const visibleFrames = useMemo(() => {
-    if (!selectedEvent) return results.frames
-    const start = new Date(selectedEvent.start_time).getTime()
-    const end = new Date(selectedEvent.last_seen_time).getTime()
-    return results.frames.filter((f) => {
-      if (f.scenario_id !== selectedEvent.scenario_id) return false
-      const t = new Date(f.timestamp).getTime()
-      return t >= start && t <= end
-    })
-  }, [results.frames, selectedEvent])
+  function handleZoneClick(zoneId) {
+    setSelectedZoneOverride(zoneId)
+    const alertInZone = sortedAlerts.find((a) => a.zone === zoneId)
+    if (alertInZone) {
+      setSelectedAlertId(alertInZone.alert_id)
+      setSelectedEventId(alertInZone.event_id)
+      return
+    }
+    const evInZone = workspaceData.events.find((ev) => ev.zone === zoneId)
+    if (evInZone) {
+      setSelectedAlertId(null)
+      setSelectedEventId(evInZone.event_id)
+      return
+    }
+    setSelectedAlertId(null)
+    setSelectedEventId(null)
+  }
 
-  const activeScenarioObj = scenarios.find((s) => s.scenario_id === selectedScenario)
+  const eventsById = useMemo(() => {
+    const map = new Map()
+    workspaceData.events.forEach((ev) => map.set(ev.event_id, ev))
+    return map
+  }, [workspaceData.events])
+
+  const framesByKey = useMemo(() => {
+    const map = new Map()
+    workspaceData.frames.forEach((fr) => map.set(`${fr.scenario_id}:${fr.frame_id}`, fr))
+    return map
+  }, [workspaceData.frames])
+
+  const selectedAlert = selectedZoneOverride
+    ? sortedAlerts.find((a) => a.alert_id === selectedAlertId) || null
+    : sortedAlerts.find((a) => a.alert_id === selectedAlertId) || sortedAlerts[0] || null
+  const selectedEvent = selectedZoneOverride
+    ? (selectedEventId ? eventsById.get(selectedEventId) : null) || null
+    : (selectedEventId ? eventsById.get(selectedEventId) : null) ||
+      (selectedAlert ? eventsById.get(selectedAlert.event_id) : null) ||
+      workspaceData.events[workspaceData.events.length - 1] ||
+      null
+
+  const selectedTriggerFrame = selectedAlert
+    ? framesByKey.get(`${selectedAlert.scenario_id}:${selectedAlert.triggered_frame_id}`) || null
+    : selectedEvent
+      ? framesByKey.get(`${selectedEvent.scenario_id}:${selectedEvent.first_frame_id}`) || null
+      : null
+
+  const schematicZone = selectedZoneOverride || selectedAlert?.zone || selectedEvent?.zone || ''
+  const schematicSeverity = selectedAlert?.severity || null
+  const schematicObject = selectedAlert?.object_type || selectedEvent?.object_type || null
+  const zoneHasObservations = Boolean(selectedAlert || selectedEvent)
+
+  const activeScenarioObj = scenarios.find((s) => s.scenario_id === selectedScenario) || null
+  const sourceLabel = activeScenarioObj
+    ? formatSourceLabel(activeScenarioObj.source)
+    : (() => {
+        const distinct = new Set(scenarios.map((s) => s.source))
+        if (distinct.size === 1) return formatSourceLabel([...distinct][0])
+        return scenarios.length > 0 ? 'Mixed' : 'No data'
+      })()
+
+  const totalIndexedFrames = selectedScenario
+    ? (activeScenarioObj?.stored_frames ?? workspaceData.total_frames ?? workspaceData.frames.length)
+    : scenarios.reduce((sum, s) => sum + (s.stored_frames || 0), 0)
+
+  const evFrameIdx = evidenceFrames.findIndex(
+    (f) => f.scenario_id === evidenceTarget.scenarioId && f.frame_id === evidenceTarget.frameId,
+  )
+  const evFrame = evFrameIdx >= 0 ? evidenceFrames[evFrameIdx] : null
+  const evPrev = evFrameIdx > 0 ? evidenceFrames[evFrameIdx - 1] : null
+  const evNext = evFrameIdx >= 0 && evFrameIdx < evidenceFrames.length - 1 ? evidenceFrames[evFrameIdx + 1] : null
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="mx-auto max-w-7xl px-5 py-6">
-        {/* Top Bar */}
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-white">DroneWatch AI</h1>
-              <span
-                className={`rounded-full border px-2 py-0.5 text-[11px] font-medium uppercase ${sourceBadgeStyle(
-                  activeScenarioObj?.source || 'simulated',
-                )}`}
-              >
-                {activeScenarioObj ? activeScenarioObj.source : 'simulated dataset'}
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#f5f1e8] text-[#1a1d1e]">
+        {/* Sticky Compact Horizontal Top Navigation (NO permanent left sidebar) */}
+        <header className="sticky top-0 z-30 border-b border-[#dbd0bd] bg-[#fafaf7]/95 backdrop-blur-xs">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-5">
+            {/* Brand + Source */}
+            <div className="flex items-center gap-2.5">
+              <img src="/dronewatch-logo.svg" alt="DroneWatch AI" className="h-7 w-7 rounded-md" />
+              <span className="text-sm font-semibold tracking-[-0.015em] text-[#1a1d1e]">
+                DroneWatch AI
               </span>
-              {health && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-800/70 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  API ok · {health.timezone}
-                </span>
-              )}
+              <span className="hidden h-3.5 w-px bg-[#dbd0bd] sm:inline-block" />
+              <span className="hidden rounded-full border border-[#dbd0bd] bg-[#f5f1e8] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#3a3c3d] sm:inline-block">
+                {sourceLabel}
+              </span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Deterministic frame-by-frame security analyst · Alerts never decided by an LLM · AI
-              analyst:{' '}
-              <span className="text-slate-300">
-                {health?.ai_configured ? 'Gemini ready' : 'Fallback mode (rule & SQL only)'}
-              </span>
-            </p>
+
+            {/* Global Controls */}
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Select scenario"
+                value={selectedScenario}
+                onChange={(e) => handleScenarioChange(e.target.value)}
+                className="max-w-[200px] rounded-md border border-[#dbd0bd] bg-[#f5f1e8] px-2.5 py-1.5 text-xs font-medium text-[#1a1d1e] focus:border-[#1b4d3e] focus:outline-none sm:max-w-[250px]"
+              >
+                <option value="">All scenarios ({scenarios.length})</option>
+                {scenarios.map((s) => (
+                  <option key={s.scenario_id} value={s.scenario_id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => setIngestOpen(true)}
+                className="inline-flex items-center gap-1 rounded-md border border-[#dbd0bd] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1a1d1e] hover:bg-[#ebe3d3]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Add scenario</span>
+              </button>
+
+              <span className="hidden text-[11px] font-medium text-[#6e685e] md:inline">IST</span>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setStatusOpen((v) => !v)}
+                  aria-label="Backend status"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#dbd0bd] bg-white px-2 py-1.5 text-xs text-[#3a3c3d] hover:bg-[#ebe3d3]"
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${health ? 'bg-[#16a34a]' : 'bg-red-500'}`}
+                  />
+                  <span className="hidden lg:inline">{health ? 'Online' : 'Offline'}</span>
+                </button>
+                {statusOpen && (
+                  <div className="absolute right-0 top-9 z-40 w-56 rounded-lg border border-[#dbd0bd] bg-[#fafaf7] p-3 text-xs shadow-lg">
+                    <p className="font-semibold text-[#1a1d1e]">System Status</p>
+                    <dl className="mt-2 space-y-1 text-[#6e685e]">
+                      <div className="flex justify-between">
+                        <dt>API</dt>
+                        <dd className="font-medium text-[#1b4d3e]">{health ? `v${health.version}` : 'Down'}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt>Scenarios</dt>
+                        <dd className="tabular-nums text-[#1a1d1e]">{scenarios.length}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt>Timezone</dt>
+                        <dd className="font-mono text-[10px] text-[#1a1d1e]">Asia/Kolkata</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt>AI Analyst</dt>
+                        <dd className="text-[#1a1d1e]">{health?.ai_configured ? 'Gemini' : 'Fallback'}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setRightOpen((v) => !v)}
+                aria-label={rightOpen ? 'Collapse side panel' : 'Expand side panel'}
+                title={rightOpen ? 'Collapse side panel' : 'Expand side panel'}
+                className="inline-flex items-center justify-center rounded-md border border-[#dbd0bd] bg-white p-1.5 text-[#3a3c3d] hover:bg-[#ebe3d3]"
+              >
+                {rightOpen ? (
+                  <PanelRightClose className="h-4 w-4" />
+                ) : (
+                  <PanelRightOpen className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Select scenario"
-              value={selectedScenario}
-              onChange={(e) => handleScenarioChange(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="">All scenarios ({scenarios.length})</option>
-              {scenarios.map((s) => (
-                <option key={s.scenario_id} value={s.scenario_id}>
-                  {s.name} ({s.stored_frames} frames)
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => setIngestOpen(true)}
-              className="rounded-lg border border-sky-600/70 bg-sky-950/60 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-900/60"
-            >
-              + Add Scenario
-            </button>
-          </div>
+          {/* 4-Workspace Horizontal Tab Bar */}
+          <nav
+            aria-label="Workspaces"
+            className="mx-auto flex max-w-[1600px] gap-1 overflow-x-auto border-t border-[#ebe3d3] px-4 sm:px-5"
+          >
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon
+              const active = activePage === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActivePage(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition ${
+                    active
+                      ? 'border-[#1b4d3e] text-[#1b4d3e]'
+                      : 'border-transparent text-[#6e685e] hover:border-[#c8bca6] hover:text-[#1a1d1e]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </button>
+              )
+            })}
+          </nav>
         </header>
 
-        {ingestNotice && (
-          <div className="mb-4 flex items-center justify-between rounded-lg border border-emerald-800/80 bg-emerald-950/50 px-4 py-2.5 text-xs text-emerald-200">
-            <span>
-              Ingested <strong>{ingestNotice.scenario_id}</strong>: {ingestNotice.frames_inserted}{' '}
-              new frame(s), {ingestNotice.frames_skipped_duplicate} duplicate(s) skipped,{' '}
-              {ingestNotice.events_count} event(s), {ingestNotice.alerts_count} alert(s).
-            </span>
-            <button
-              type="button"
-              onClick={() => setIngestNotice(null)}
-              className="text-emerald-300 hover:text-white"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+        {/* Main Workspace + Collapsible Right-Side Contextual Panel */}
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row">
+          {/* Central Workspace */}
+          <main className="min-w-0 flex-1 space-y-4">
+            {ingestNotice && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-900">
+                <span>
+                  Ingested <strong>{ingestNotice.scenario_id}</strong> ({ingestNotice.frames_inserted}{' '}
+                  new, {ingestNotice.frames_skipped_duplicate} skipped, {ingestNotice.events_count}{' '}
+                  events, {ingestNotice.alerts_count} alerts).
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIngestNotice(null)}
+                  className="font-semibold underline"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
 
-        {error && (
-          <div className="mb-4 rounded-lg border border-rose-800 bg-rose-950/50 px-4 py-3 text-xs text-rose-200">
-            Error: {error}
-          </div>
-        )}
+            {error && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-900">
+                <span>{error}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoading(true)
+                    setError(null)
+                    loadInitial()
+                  }}
+                  className="rounded border border-red-300 bg-white px-2.5 py-1 font-medium"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
 
-        {/* Differentiator: Threshold Replay */}
-        <ReplayPanel
-          selectedScenario={selectedScenario}
-          baselineThresholds={health?.thresholds}
-          replayResult={replayResult}
-          replaying={replaying}
-          onReplay={handleReplay}
-          onResetReplay={() => setReplayResult(null)}
-        />
-
-        {/* Milestone 5: Optional Read-Only AI Analyst */}
-        <AnalystPanel
-          selectedScenario={selectedScenario}
-          aiConfigured={Boolean(health?.ai_configured)}
-          onCiteFrame={(frameId) => {
-            setSelectedEvent(null)
-            setFocusedFrameId(frameId)
-          }}
-        />
-
-        {/* Deterministic Search Bar */}
-        <section className="mt-5 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
-          <form onSubmit={handleSearchSubmit} className="grid gap-3 md:grid-cols-5">
-            <input
-              type="text"
-              placeholder="Search text (e.g. Ford, gate, missing)…"
-              value={filters.q}
-              onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-500 focus:outline-none md:col-span-2"
-            />
-            <select
-              value={filters.object_type}
-              onChange={(e) => setFilters((f) => ({ ...f, object_type: e.target.value }))}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="">All objects</option>
-              <option value="person">Person</option>
-              <option value="truck">Truck</option>
-              <option value="van">Van</option>
-              <option value="car">Car</option>
-            </select>
-            <select
-              value={filters.zone}
-              onChange={(e) => setFilters((f) => ({ ...f, zone: e.target.value }))}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
-            >
-              <option value="">All zones</option>
-              <option value="main_gate">Main gate</option>
-              <option value="emergency_exit">Emergency exit</option>
-              <option value="courtyard">Courtyard</option>
-              <option value="parking_lot">Parking lot</option>
-            </select>
-            <button
-              type="submit"
-              className="rounded-lg bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-white"
-            >
-              Search
-            </button>
-          </form>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-slate-500">Quick reviewer queries:</span>
-            <button
-              type="button"
-              onClick={() =>
-                applyQuickFilter('sim-blue-f150-twice', {
-                  object_type: 'truck',
-                  zone: '',
-                  q: '',
-                })
-              }
-              className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-300 hover:border-sky-500 hover:text-sky-200"
-            >
-              All truck events (F150 ×2)
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                applyQuickFilter('sim-midnight-loitering', {
-                  object_type: 'person',
-                  zone: 'main_gate',
-                  q: '',
-                })
-              }
-              className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-300 hover:border-sky-500 hover:text-sky-200"
-            >
-              Midnight gate loitering
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                applyQuickFilter('sim-blocked-exit', {
-                  object_type: '',
-                  zone: 'emergency_exit',
-                  q: '',
-                })
-              }
-              className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-300 hover:border-sky-500 hover:text-sky-200"
-            >
-              Emergency exit scenario
-            </button>
-            <button
-              type="button"
-              onClick={() => applyQuickFilter('', { object_type: '', zone: '', q: '' })}
-              className="rounded-full border border-slate-700 px-2.5 py-1 text-slate-400 hover:text-white"
-            >
-              Clear filters
-            </button>
-          </div>
-        </section>
-
-        {/* Summary KPIs */}
-        <div className="mt-5 grid grid-cols-3 gap-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400">
-              Active Alerts {replayResult ? '(Replay)' : '(Baseline)'}
-            </p>
-            <p className="mt-1 text-2xl font-semibold text-white">{activeAlerts.length}</p>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400">Tracked Events</p>
-            <p className="mt-1 text-2xl font-semibold text-white">{results.events.length}</p>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400">Indexed Frames</p>
-            <p className="mt-1 text-2xl font-semibold text-white">{results.frames.length}</p>
-          </div>
-        </div>
-
-        {/* Main Workspace */}
-        {loading ? (
-          <div className="mt-8 rounded-xl border border-slate-800 bg-slate-900/40 p-10 text-center text-sm text-slate-400">
-            Loading indexed frames and events…
-          </div>
-        ) : (
-          <div className="mt-5 grid gap-5 lg:grid-cols-12">
-            {/* Left Column: Alerts + Event Timeline */}
-            <div className="space-y-5 lg:col-span-7">
-              <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-                    Alerts &amp; Recommendations
-                  </h2>
-                  {replayResult && (
-                    <span className="rounded bg-sky-950 px-2 py-0.5 text-[11px] font-medium text-sky-300">
-                      Showing replay ({replayResult.thresholds.loitering_threshold_seconds}s)
-                    </span>
-                  )}
-                </div>
-
-                {activeAlerts.length === 0 ? (
-                  <p className="mt-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">
-                    No alerts triggered for the current filters and thresholds.
-                  </p>
-                ) : (
-                  <ul className="mt-3 space-y-3">
-                    {activeAlerts.map((al) => (
-                      <li
-                        key={al.alert_id}
-                        className={`rounded-lg border p-4 ${
-                          al.severity === 'critical'
-                            ? 'border-rose-800/80 bg-rose-950/25'
-                            : 'border-amber-800/70 bg-amber-950/20'
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                                al.severity === 'critical'
-                                  ? 'bg-rose-600 text-white'
-                                  : 'bg-amber-500 text-slate-950'
-                              }`}
-                            >
-                              {al.severity}
-                            </span>
-                            <h3 className="text-sm font-semibold text-white">{al.title}</h3>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedEvent(null)
-                              setFocusedFrameId(al.triggered_frame_id)
-                            }}
-                            className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-sky-300 hover:border-sky-500"
-                          >
-                            Frame: {al.triggered_frame_id}
-                          </button>
-                        </div>
-                        <p className="mt-2 text-xs text-slate-200">{al.message}</p>
-                        <p className="mt-1 text-[11px] text-slate-400">
-                          Triggered at{' '}
-                          <span className="font-mono text-slate-300">
-                            {formatIst(al.triggered_at)} IST
-                          </span>{' '}
-                          · Dwell {Math.round(al.dwell_seconds)}s / Threshold{' '}
-                          {al.threshold_seconds}s
-                        </p>
-                        <p className="mt-2 rounded bg-slate-950/60 px-3 py-2 text-xs text-emerald-300">
-                          <strong>Recommendation:</strong> {al.recommendation}
-                        </p>
-                        <p className="mt-1.5 text-[11px] italic text-slate-400">
-                          {al.uncertainty_note}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-                    Event Timeline (Visits)
-                  </h2>
-                  {selectedEvent && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedEvent(null)}
-                      className="text-xs text-sky-300 hover:underline"
+            {loading ? (
+              <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] p-12 text-center text-sm text-[#6e685e]">
+                Loading DroneWatch command center…
+              </div>
+            ) : activePage === 'overview' ? (
+              <>
+                {/* Compact Operational Metrics Strip */}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
+                    <p className="text-[11px] font-medium text-[#6e685e]">Indexed frames</p>
+                    <p className="mt-0.5 tabular-nums text-xl font-semibold text-[#1a1d1e]">
+                      {totalIndexedFrames}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
+                    <p className="text-[11px] font-medium text-[#6e685e]">Tracked events</p>
+                    <p className="mt-0.5 tabular-nums text-xl font-semibold text-[#1a1d1e]">
+                      {workspaceData.events.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
+                    <p className="text-[11px] font-medium text-[#6e685e]">Security alerts</p>
+                    <p
+                      className={`mt-0.5 tabular-nums text-xl font-semibold ${
+                        sortedAlerts.length > 0 ? 'text-red-700' : 'text-[#1b4d3e]'
+                      }`}
                     >
-                      Show all frames
-                    </button>
-                  )}
-                </div>
-
-                {results.events.length === 0 ? (
-                  <p className="mt-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">
-                    No matching events found.
-                  </p>
-                ) : (
-                  <ul className="mt-3 space-y-2.5">
-                    {results.events.map((ev) => {
-                      const isSelected = selectedEvent?.event_id === ev.event_id
-                      return (
-                        <li
-                          key={ev.event_id}
-                          onClick={() => {
-                            setSelectedEvent(isSelected ? null : ev)
-                            setFocusedFrameId(ev.first_frame_id)
-                          }}
-                          className={`cursor-pointer rounded-lg border p-3.5 transition ${
-                            isSelected
-                              ? 'border-sky-500 bg-sky-950/30'
-                              : 'border-slate-800 bg-slate-950/50 hover:border-slate-600'
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-200">
-                                {ev.object_type}
-                              </span>
-                              <span className="text-xs font-medium text-white">
-                                {ev.color ? `${ev.color} ` : ''}
-                                {ev.model || ev.zone.replaceAll('_', ' ')}
-                              </span>
-                              <span className="text-[11px] text-slate-400">
-                                @ {ev.zone.replaceAll('_', ' ')}
-                              </span>
-                            </div>
-                            <span className="font-mono text-[11px] text-amber-300">
-                              dwell {Math.round(ev.observed_dwell_seconds)}s · {ev.frame_count}{' '}
-                              frames
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-xs text-slate-300">{ev.context_note}</p>
-                          <p className="mt-1 font-mono text-[11px] text-slate-500">
-                            {formatIst(ev.start_time)} → {formatIst(ev.last_seen_time)} IST (
-                            {ev.first_frame_id} … {ev.last_frame_id})
-                          </p>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </section>
-            </div>
-
-            {/* Right Column: Frame-by-Frame Evidence */}
-            <aside className="lg:col-span-5">
-              <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 lg:sticky lg:top-6">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-                      Frame Evidence ({visibleFrames.length})
-                    </h2>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      {selectedEvent
-                        ? `Filtered to event ${selectedEvent.event_id}`
-                        : 'Every frame indexed, including empty & missing-telemetry frames.'}
+                      {sortedAlerts.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#dbd0bd] bg-[#fafaf7] px-4 py-3">
+                    <p className="text-[11px] font-medium text-[#6e685e]">Active source</p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-[#1b4d3e]">
+                      {sourceLabel}
+                    </p>
+                    <p className="truncate text-[10px] text-[#6e685e]">
+                      {activeScenarioObj ? activeScenarioObj.scenario_id : `${scenarios.length} scenarios`}
                     </p>
                   </div>
                 </div>
 
-                {visibleFrames.length === 0 ? (
-                  <p className="mt-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-400">
-                    No frames match the current selection.
-                  </p>
-                ) : (
-                  <ul className="mt-3 max-h-[640px] space-y-2 overflow-y-auto pr-1">
-                    {visibleFrames.map((fr) => {
-                      const isAlertFrame = alertFrameSet.has(`${fr.scenario_id}:${fr.frame_id}`)
-                      const isFocused = focusedFrameId === fr.frame_id
-                      const isEmpty = fr.observation_count === 0
-                      return (
-                        <li
-                          key={`${fr.scenario_id}:${fr.frame_id}`}
-                          className={`rounded-lg border p-3 text-xs ${
-                            isAlertFrame
-                              ? 'border-rose-600/80 bg-rose-950/30'
-                              : isFocused
-                                ? 'border-sky-500 bg-sky-950/30'
-                                : isEmpty
-                                  ? 'border-slate-800/80 bg-slate-950/30'
-                                  : 'border-slate-800 bg-slate-950/60'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] font-semibold text-sky-300">
-                              {fr.frame_id}
-                            </span>
-                            <div className="flex items-center gap-1.5">
-                              {isAlertFrame && (
-                                <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                                  Alert Trigger
+                {/* Architectural Site Plan */}
+                <PropertySchematic
+                  selectedZone={schematicZone}
+                  severity={schematicSeverity}
+                  selectedFrame={selectedTriggerFrame}
+                  observedObjectType={schematicObject}
+                  zoneHasObservations={zoneHasObservations}
+                  onSelectZone={handleZoneClick}
+                />
+
+                {/* Interactive Timeline */}
+                <InteractiveTimeline
+                  events={workspaceData.events}
+                  alerts={sortedAlerts}
+                  selectedEventId={selectedEvent?.event_id}
+                  isMixed={!selectedScenario}
+                  onSelectEvent={(ev, al) => {
+                    setSelectedZoneOverride(null)
+                    setSelectedEventId(ev.event_id)
+                    setSelectedAlertId(al?.alert_id ?? null)
+                    handleInspectFrame(
+                      ev.scenario_id,
+                      al?.triggered_frame_id || ev.first_frame_id,
+                      al || null,
+                    )
+                  }}
+                />
+              </>
+            ) : activePage === 'video' ? (
+              <VideoIntelligence
+                scenarios={scenarios}
+                selectedScenario={selectedScenario}
+                onSelectScenario={handleScenarioChange}
+                events={workspaceData.events}
+                alerts={sortedAlerts}
+                onInspectFrame={handleInspectFrame}
+              />
+            ) : activePage === 'investigations' ? (
+              <InvestigationsView
+                scenarios={scenarios}
+                selectedScenario={selectedScenario}
+                onSelectScenario={handleScenarioChange}
+                onInspectFrame={handleInspectFrame}
+              />
+            ) : (
+              <SimulationLabView
+                scenarios={scenarios}
+                selectedScenario={selectedScenario}
+                baselineThresholds={health?.thresholds}
+                eventsById={eventsById}
+                replayResult={replayResult}
+                replaying={replaying}
+                replayError={replayError}
+                onSelectScenario={handleScenarioChange}
+                onReplay={handleReplay}
+                onResetReplay={() => {
+                  setReplayResult(null)
+                  setReplayError(null)
+                }}
+                onIngest={handleIngestSubmit}
+                onInspectFrame={handleInspectFrame}
+              />
+            )}
+          </main>
+
+          {/* Collapsible Right-Side Contextual Panel: Incidents / Evidence / AI Analyst */}
+          {rightOpen && (
+            <aside
+              aria-label="Contextual panel"
+              className="flex w-full shrink-0 flex-col overflow-hidden rounded-xl border border-[#dbd0bd] bg-[#fafaf7] lg:sticky lg:top-[104px] lg:h-[calc(100vh-120px)] lg:w-[390px]"
+            >
+              {/* Panel tabs */}
+              <div className="grid grid-cols-3 border-b border-[#ebe3d3] bg-[#f5f1e8]/70 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setRightTab('incidents')}
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2.5 transition ${
+                    rightTab === 'incidents'
+                      ? 'border-[#1b4d3e] bg-[#fafaf7] text-[#1b4d3e]'
+                      : 'border-transparent text-[#6e685e] hover:text-[#1a1d1e]'
+                  }`}
+                >
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  Incidents ({sortedAlerts.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightTab('evidence')}
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2.5 transition ${
+                    rightTab === 'evidence'
+                      ? 'border-[#1b4d3e] bg-[#fafaf7] text-[#1b4d3e]'
+                      : 'border-transparent text-[#6e685e] hover:text-[#1a1d1e]'
+                  }`}
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  Evidence
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightTab('analyst')}
+                  className={`inline-flex items-center justify-center gap-1 border-b-2 py-2.5 transition ${
+                    rightTab === 'analyst'
+                      ? 'border-[#1b4d3e] bg-[#fafaf7] text-[#1b4d3e]'
+                      : 'border-transparent text-[#6e685e] hover:text-[#1a1d1e]'
+                  }`}
+                >
+                  <Bot className="h-3.5 w-3.5" />
+                  Analyst
+                </button>
+              </div>
+
+              {/* Independent scrolling panel body */}
+              <div className="flex-1 overflow-y-auto">
+                {rightTab === 'incidents' ? (
+                  sortedAlerts.length === 0 ? (
+                    <div className="space-y-3 p-5 text-xs text-[#6e685e]">
+                      <p className="text-sm font-semibold text-[#1a1d1e]">No alerts triggered.</p>
+                      <p>All observed events stayed within deterministic thresholds.</p>
+                      {selectedEvent && (
+                        <div className="rounded-lg border border-[#dbd0bd] bg-white p-3">
+                          <p className="font-medium text-[#1a1d1e]">Latest event</p>
+                          <p className="mt-1 text-[#3a3c3d]">{selectedEvent.context_note}</p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleInspectFrame(
+                                selectedEvent.scenario_id,
+                                selectedEvent.first_frame_id,
+                                null,
+                              )
+                            }
+                            className="mt-2 font-semibold text-[#1b4d3e] hover:underline"
+                          >
+                            View evidence ({selectedEvent.first_frame_id})
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <ul className="divide-y divide-[#ebe3d3]">
+                      {sortedAlerts.map((al) => {
+                        const isCrit = al.severity === 'critical'
+                        const linkedEv = eventsById.get(al.event_id)
+                        const isSel = selectedAlert?.alert_id === al.alert_id
+                        return (
+                          <li
+                            key={al.alert_id}
+                            className={`border-l-4 p-4 ${
+                              isCrit ? 'border-l-red-600' : 'border-l-amber-500'
+                            } ${isSel ? 'bg-[#f5f1e8]/60' : 'bg-[#fafaf7]'}`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedZoneOverride(null)
+                                  setSelectedAlertId(al.alert_id)
+                                  setSelectedEventId(al.event_id)
+                                }}
+                                className="text-left"
+                              >
+                                <span
+                                  className={`text-[10px] font-bold uppercase tracking-wide ${
+                                    isCrit ? 'text-red-700' : 'text-amber-700'
+                                  }`}
+                                >
+                                  {al.severity}
                                 </span>
-                              )}
-                              {isEmpty && (
-                                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] uppercase text-slate-400">
-                                  Empty
-                                </span>
-                              )}
-                              <span className="font-mono text-[10px] text-slate-400">
-                                {formatIst(fr.timestamp)}
+                                <h3 className="text-sm font-semibold text-[#1a1d1e]">
+                                  {formatIncidentTitle(al)}
+                                </h3>
+                                <p className="mt-0.5 tabular-nums text-[11px] text-[#6e685e]">
+                                  {formatZone(al.zone)} · {formatIst(al.triggered_at)} IST
+                                </p>
+                              </button>
+                            </div>
+
+                            <dl className="mt-2.5 grid grid-cols-3 gap-2 rounded-md border border-[#ebe3d3] bg-white p-2 text-[11px] tabular-nums">
+                              <div>
+                                <dt className="text-[#6e685e]">Trigger</dt>
+                                <dd className="font-semibold text-[#1a1d1e]">
+                                  {Math.round(al.dwell_seconds)}s
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-[#6e685e]">Rule</dt>
+                                <dd className="font-semibold text-[#1a1d1e]">
+                                  {al.threshold_seconds}s
+                                </dd>
+                              </div>
+                              <div>
+                                <dt className="text-[#6e685e]">Visit</dt>
+                                <dd className="font-semibold text-[#1a1d1e]">
+                                  {linkedEv ? formatDuration(linkedEv.observed_dwell_seconds) : '—'}
+                                </dd>
+                              </div>
+                            </dl>
+
+                            <p className="mt-2.5 rounded-md border border-[#cbe0d7] bg-[#e6f0ec]/70 px-2.5 py-2 text-xs leading-relaxed text-[#143a2e]">
+                              <strong>Action:</strong> {al.recommendation}
+                            </p>
+
+                            <div className="mt-2.5 flex items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedZoneOverride(null)
+                                  setSelectedAlertId(al.alert_id)
+                                  setSelectedEventId(al.event_id)
+                                  handleInspectFrame(al.scenario_id, al.triggered_frame_id, al)
+                                }}
+                                className="rounded-md bg-[#1b4d3e] px-3 py-1.5 text-xs font-medium text-[#fafaf7] hover:bg-[#143a2e]"
+                              >
+                                View evidence
+                              </button>
+                              <span className="font-mono text-[10px] text-[#6e685e]">
+                                {al.triggered_frame_id}
                               </span>
                             </div>
-                          </div>
-                          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-200">
-                            {fr.description}
-                          </p>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </section>
-            </aside>
-          </div>
-        )}
-      </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )
+                ) : rightTab === 'evidence' ? (
+                  <div className="space-y-3 p-4 text-xs">
+                    {evidenceLoading ? (
+                      <p className="text-[#6e685e]">Loading exact frame evidence…</p>
+                    ) : evidenceError ? (
+                      <p className="rounded border border-red-200 bg-red-50 p-3 text-red-900">
+                        {evidenceError}
+                      </p>
+                    ) : !evFrame ? (
+                      <div className="rounded-lg border border-dashed border-[#c8bca6] bg-[#f5f1e8] p-4 text-[#6e685e]">
+                        Select any incident, event, timeline marker, or frame citation to inspect
+                        its exact indexed evidence.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-[#dbd0bd] bg-white px-3 py-2">
+                          <code className="font-mono text-xs font-semibold text-[#1a1d1e]">
+                            {evFrame.frame_id}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(evFrame.frame_id)
+                                setCopiedFid(true)
+                                setTimeout(() => setCopiedFid(false), 1200)
+                              } catch {
+                                // ignore
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded border border-[#dbd0bd] px-2 py-0.5 text-[10px] text-[#3a3c3d] hover:bg-[#ebe3d3]"
+                          >
+                            {copiedFid ? (
+                              <Check className="h-3 w-3 text-[#16a34a]" />
+                            ) : (
+                              <Copy className="h-3 w-3" />
+                            )}
+                            {copiedFid ? 'Copied' : 'Copy'}
+                          </button>
+                        </div>
 
-      <IngestModal
-        open={ingestOpen}
-        onClose={(result) => {
-          setIngestOpen(false)
-          if (result) setIngestNotice(result)
-        }}
-        onIngest={handleIngestSubmit}
-      />
-    </div>
+                        {evidenceTarget.alert && (
+                          <div
+                            className={`rounded-md border p-2.5 text-xs ${
+                              evidenceTarget.alert.severity === 'critical'
+                                ? 'border-red-200 bg-red-50 text-red-900'
+                                : 'border-amber-200 bg-amber-50 text-amber-900'
+                            }`}
+                          >
+                            <strong>Trigger frame:</strong> {evidenceTarget.alert.recommendation}
+                          </div>
+                        )}
+
+                        <p className="rounded-lg border border-[#ebe3d3] bg-[#f5f1e8] p-3 leading-relaxed text-[#1a1d1e]">
+                          {evFrame.description}
+                        </p>
+
+                        <dl className="grid grid-cols-2 gap-2 text-[11px]">
+                          <div className="rounded border border-[#ebe3d3] bg-white p-2">
+                            <dt className="text-[#6e685e]">Time (IST)</dt>
+                            <dd className="mt-0.5 tabular-nums font-medium text-[#1a1d1e]">
+                              {formatIst(evFrame.timestamp)}
+                            </dd>
+                          </div>
+                          <div className="rounded border border-[#ebe3d3] bg-white p-2">
+                            <dt className="text-[#6e685e]">Location</dt>
+                            <dd className="mt-0.5 font-medium text-[#1a1d1e]">
+                              {formatZone(evFrame.location)}
+                            </dd>
+                          </div>
+                          <div className="rounded border border-[#ebe3d3] bg-white p-2">
+                            <dt className="text-[#6e685e]">Source</dt>
+                            <dd className="mt-0.5 font-medium text-[#1a1d1e]">
+                              {formatSourceLabel(evFrame.source)}
+                            </dd>
+                          </div>
+                          <div className="rounded border border-[#ebe3d3] bg-white p-2">
+                            <dt className="text-[#6e685e]">Objects</dt>
+                            <dd className="mt-0.5 tabular-nums font-medium text-[#1a1d1e]">
+                              {evFrame.observation_count === 0 ? 'Empty frame' : evFrame.observation_count}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div className="rounded-lg border border-[#ebe3d3] bg-white p-2.5 text-[11px]">
+                          <p className="font-semibold text-[#6e685e]">Telemetry</p>
+                          {evFrame.telemetry ? (
+                            <p className="mt-1 tabular-nums text-[#1a1d1e]">
+                              Alt {evFrame.telemetry.altitude_m ?? '—'}m · Battery{' '}
+                              {evFrame.telemetry.battery_pct ?? '—'}% · Hdg{' '}
+                              {evFrame.telemetry.heading_deg ?? '—'}°
+                            </p>
+                          ) : (
+                            <p className="mt-1 text-[#6e685e]">Telemetry missing for this frame.</p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <button
+                            type="button"
+                            disabled={!evPrev}
+                            onClick={() => evPrev && handleInspectFrame(evPrev.scenario_id, evPrev.frame_id, null)}
+                            className="inline-flex items-center gap-1 rounded border border-[#dbd0bd] bg-white px-2.5 py-1 hover:bg-[#ebe3d3] disabled:opacity-40"
+                          >
+                            <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                          </button>
+                          <span className="tabular-nums text-[11px] text-[#6e685e]">
+                            {evFrameIdx + 1} / {evidenceFrames.length}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={!evNext}
+                            onClick={() => evNext && handleInspectFrame(evNext.scenario_id, evNext.frame_id, null)}
+                            className="inline-flex items-center gap-1 rounded border border-[#dbd0bd] bg-white px-2.5 py-1 hover:bg-[#ebe3d3] disabled:opacity-40"
+                          >
+                            Next <ChevronRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <div className="h-full p-2">
+                    <AnalystPanel
+                      selectedScenario={selectedScenario}
+                      aiConfigured={Boolean(health?.ai_configured)}
+                      onCiteFrame={handleCiteFrame}
+                    />
+                  </div>
+                )}
+              </div>
+            </aside>
+          )}
+        </div>
+
+        <IngestModal
+          open={ingestOpen}
+          onClose={(result) => {
+            setIngestOpen(false)
+            if (result) setIngestNotice(result)
+          }}
+          onIngest={handleIngestSubmit}
+        />
+      </div>
+    </MotionConfig>
   )
 }
