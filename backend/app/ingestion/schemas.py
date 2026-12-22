@@ -100,6 +100,15 @@ class ReplayRequest(BaseModel):
     presence_gap_seconds: int = Field(default=3, ge=0, le=300)
 
 
+class ChatHistoryMessage(BaseModel):
+    """Bounded prior conversation turn passed to the analyst as untrusted context."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=1000)
+
+
 class AgentAskRequest(BaseModel):
     """Follow-up question sent to the read-only LangGraph analyst agent."""
 
@@ -107,3 +116,4 @@ class AgentAskRequest(BaseModel):
 
     question: str = Field(min_length=2, max_length=500)
     scenario_id: str | None = Field(default=None, max_length=64)
+    history: list[ChatHistoryMessage] = Field(default_factory=list, max_length=8)

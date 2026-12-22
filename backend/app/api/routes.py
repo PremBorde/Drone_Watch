@@ -25,6 +25,10 @@ _rate_limiter = SlidingWindowRateLimiter(
     max_requests=get_settings().ai_rate_limit_per_minute,
     window_seconds=60,
 )
+_ingest_rate_limiter = SlidingWindowRateLimiter(
+    max_requests=get_settings().ingest_rate_limit_per_minute,
+    window_seconds=60,
+)
 
 
 def _get_db(request: Request) -> Database:
@@ -58,6 +62,16 @@ async def health_check(request: Request) -> dict[str, object]:
     settings = get_settings()
     tz = ZoneInfo(settings.default_timezone)
     db = _get_db(request)
+    scenarios = db.list_scenarios()
+    sources = {str(s.get("source", "")).lower() for s in scenarios}
+    if "simulated" in sources and "prerecorded" in sources:
+        data_mode = "simulated-and-prerecorded-sqlite"
+    elif "prerecorded" in sources:
+        data_mode = "prerecorded-seeded-sqlite"
+    elif "simulated" in sources:
+        data_mode = "simulated-seeded-sqlite"
+    else:
+        data_mode = "custom-sqlite" if scenarios else "empty-sqlite"
     return {
         "status": "ok",
         "service": settings.app_name,
@@ -66,13 +80,13 @@ async def health_check(request: Request) -> dict[str, object]:
         "timezone": settings.default_timezone,
         "timestamp": datetime.now(tz).isoformat(),
         "ai_configured": bool(settings.gemini_api_key),
-        "scenarios_loaded": db.count_scenarios(),
+        "scenarios_loaded": len(scenarios),
         "thresholds": {
             "loitering_seconds": settings.loitering_threshold_seconds,
             "blocked_exit_seconds": settings.blocked_exit_threshold_seconds,
             "presence_gap_seconds": settings.presence_gap_seconds,
         },
-        "data_mode": "simulated-seeded-sqlite",
+        "data_mode": data_mode,
     }
 
 
@@ -87,6 +101,7 @@ async def list_scenarios(request: Request) -> dict[str, Any]:
 @router.post("/scenarios/ingest")
 async def ingest_scenario_endpoint(request: Request) -> dict[str, Any]:
     """Validate and replay a new scenario containing observations (never prewritten alerts)."""
+    _check_ingest_rate_limit(request)
     settings = get_settings()
     body = await request.body()
     if len(body) > settings.max_upload_bytes:
@@ -311,6 +326,18 @@ async def replay_endpoint(request: Request, payload: ReplayRequest) -> dict[str,
     )
 
 
+def _check_ingest_rate_limit(request: Request) -> None:
+    limiter: SlidingWindowRateLimiter = getattr(
+        request.app.state, "ingest_rate_limiter", _ingest_rate_limiter
+    )
+    client_host = request.client.host if request.client else "unknown"
+    if not limiter.allow(client_host):
+        raise HTTPException(
+            status_code=429,
+            detail="Ingestion rate limit exceeded. Please wait a minute and try again.",
+        )
+
+
 def _check_ai_rate_limit(request: Request) -> None:
     limiter: SlidingWindowRateLimiter = getattr(request.app.state, "ai_rate_limiter", _rate_limiter)
     client_host = request.client.host if request.client else "unknown"
@@ -354,6 +381,7 @@ async def agent_ask_endpoint(request: Request, payload: AgentAskRequest) -> dict
         api_key=settings.gemini_api_key,
         model_name=settings.gemini_model,
         llm_override=llm_override,
+        history=[m.model_dump() for m in payload.history],
     )
 
 

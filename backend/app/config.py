@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     ai_rate_limit_per_minute: int = 10
+    ingest_rate_limit_per_minute: int = 10
 
     max_upload_bytes: int = 5 * 1024 * 1024  # 5 MiB
 

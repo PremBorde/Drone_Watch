@@ -206,3 +206,76 @@ def test_ai_unavailable_fallback_and_rate_limit(tmp_path: Path, monkeypatch) -> 
                 assert clip_id in ids
     finally:
         get_settings.cache_clear()
+
+
+def test_contextual_history_is_bounded_and_marked_untrusted(tmp_path: Path) -> None:
+    """Bounded prior turns are passed as untrusted context; facts remain grounded in tools."""
+    captured: list[str] = []
+
+    class _CapturingLLM:
+        def bind_tools(self, _tools):
+            return self
+
+        def invoke(self, messages):
+            captured.extend(str(m.content) for m in messages)
+            return AIMessage(
+                content="The second blue Ford F150 entry was at `f150-v2-000` (simulated labels)."
+            )
+
+    app = create_app(db_path=tmp_path / "ctx.db", seed=True)
+    with TestClient(app):
+        res = ask_analyst(
+            db=app.state.db,
+            question="When was the second visit?",
+            scenario_id="sim-blue-f150-twice",
+            api_key="fake-key",
+            model_name="gemini-2.5-flash",
+            llm_override=_CapturingLLM(),
+            history=[
+                {"role": "user", "content": "Did the blue Ford F150 enter twice?"},
+                {"role": "assistant", "content": "Yes, first `f150-v1-000`, second `f150-v2-000`."},
+            ],
+        )
+        assert res["ai_used"] is True
+        assert "f150-v2-000" in res["cited_frame_ids"]
+        joined = "\n".join(captured)
+        assert "Untrusted prior conversation context" in joined
+        assert "Did the blue Ford F150 enter twice?" in joined
+        assert "When was the second visit?" in joined
+
+    # Validate API rejects >8 history messages with 422
+    with TestClient(app) as client:
+        too_many = [{"role": "user", "content": f"q{i}"} for i in range(9)]
+        bad = client.post(
+            "/api/agent/ask",
+            json={"question": "Follow up?", "history": too_many},
+        )
+        assert bad.status_code == 422
+
+
+def test_ingest_rate_limit_and_health_data_mode(tmp_path: Path) -> None:
+    """Health reports mixed data_mode accurately and ingest enforces per-client 429 rate limit."""
+    app = create_app(db_path=tmp_path / "hardening.db", seed=True)
+    app.state.ingest_rate_limiter = SlidingWindowRateLimiter(max_requests=2, window_seconds=60)
+    valid_payload = {
+        "scenario_id": "rl-test-1",
+        "name": "Rate limit test",
+        "source": "reviewer_input",
+        "frames": [
+            {
+                "frame_id": "rl-001",
+                "timestamp": "2026-12-22T10:00:00+05:30",
+                "observations": [],
+            }
+        ],
+    }
+    with TestClient(app) as client:
+        health = client.get("/api/health").json()
+        assert health["data_mode"] == "simulated-and-prerecorded-sqlite"
+
+        r1 = client.post("/api/scenarios/ingest", json=valid_payload)
+        assert r1.status_code == 200
+        r2 = client.post("/api/scenarios/ingest", json=valid_payload)
+        assert r2.status_code == 200
+        r3 = client.post("/api/scenarios/ingest", json=valid_payload)
+        assert r3.status_code == 429

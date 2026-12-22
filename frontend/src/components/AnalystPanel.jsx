@@ -88,8 +88,16 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
   const [messages, setMessages] = useState([])
+  const [activeScenarioKey, setActiveScenarioKey] = useState(selectedScenario || '')
   const endRef = useRef(null)
   const idRef = useRef(0)
+
+  const currentScenarioKey = selectedScenario || ''
+  if (currentScenarioKey !== activeScenarioKey) {
+    setActiveScenarioKey(currentScenarioKey)
+    setMessages([])
+    setQuestion('')
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -125,6 +133,13 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
   async function handleAsk(text) {
     const q = (text ?? question).trim()
     if (!q || busy) return
+    const history = messages
+      .filter((m) => (m.role === 'user' || m.role === 'assistant') && m.text)
+      .slice(-8)
+      .map((m) => ({
+        role: m.role,
+        content: String(m.text).slice(0, 1000),
+      }))
     setQuestion('')
     pushMessage({ role: 'user', text: q })
     setBusy(true)
@@ -132,6 +147,7 @@ export default function AnalystPanel({ selectedScenario, aiConfigured, onCiteFra
       const res = await askAnalyst({
         question: q,
         scenario_id: selectedScenario || null,
+        history,
       })
       pushMessage({
         role: 'assistant',

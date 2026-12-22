@@ -9,7 +9,7 @@ All results below were **actually executed** on `2026-12-22`. Nothing is fabrica
 | Check | Command | Result |
 | --- | --- | --- |
 | Backend lint | `backend\.venv\Scripts\ruff.exe check backend` | **PASS** — `All checks passed!` |
-| Backend tests | `backend\.venv\Scripts\pytest.exe backend -v` | **PASS** — **`22 passed in 25.30s`** |
+| Backend tests | `backend\.venv\Scripts\pytest.exe backend -v` | **PASS** — **`24 passed in 26.69s`** |
 | Frontend lint | `npm --prefix frontend run lint` | **PASS** — 0 errors, 0 warnings |
 | Frontend build | `npm --prefix frontend run build` | **PASS** — `vite v8.4.5`, `3.39s` (`dist/assets/index-BdcRIugS.js 461.25 kB`) |
 
@@ -18,7 +18,7 @@ All results below were **actually executed** on `2026-12-22`. Nothing is fabrica
 - **Health (1):** `GET /api/health` returns `ok`, timezone `Asia/Kolkata`.
 - **Core rules & scenarios (7):** Loitering boundaries (`59s / 60s / 61s`), midnight IST case (`85s` dwell, alert at `mid-060`, `0` alerts at `90s`), gap `> 3s` session split, blocked emergency exit stationary vs pass-through, two blue Ford F150 visits with context notes, idempotent re-import, combined search / empty frames / missing telemetry / malformed & prewritten-alert `422` rejection / AI-unavailable fallback.
 - **M4 CV helpers & pagination (5):** COCO mapping & stationary displacement, prerecorded payload validation preserving empty frames, count-based P/R/F1 evaluator math, IoU bbox evaluator math, `/api/frames` pagination (`total_frames`, `offset`, `limit`, `source`) + `bbox_norm` persistence.
-- **M5 AI Analyst (5):** Read-only SQLite tools, LangGraph tool-calling loop with frame ID citation extraction, `extract_user_facing_text()` regression (string + structured content blocks), structured Gemini response test, AI-unavailable fallback & `429` rate limit.
+- **M5 AI Analyst (7):** Read-only SQLite tools, LangGraph tool-calling loop with frame ID citation extraction, `extract_user_facing_text()` regression (string + structured content blocks), structured Gemini response test, AI-unavailable fallback & `429` rate limit, **bounded multi-turn history marked untrusted + `422` over 8 turns**, **ingest `429` rate limit & accurate `/api/health` `data_mode`**.
 
 ---
 
@@ -58,9 +58,7 @@ Executed directly against the deployed Render free-tier service (no localhost):
 
 ## 4. Verified Gaps & Known Limitations (Honest Disclosure)
 
-1. **Multi-turn AI conversational memory (Partially Completed):** `AnalystPanel.jsx` renders a multi-turn chat log, but `ask_analyst()` in `backend/app/agent/analyst.py` is **stateless single-turn** (`AgentAskRequest` has only `question` and `scenario_id`). Follow-up questions do **not** retain prior turns in Gemini.
+1. **In-memory rate limiting:** Both `/api/agent/*` and `/api/scenarios/ingest` enforce `SlidingWindowRateLimiter` (`10 req/min` default, returning `429`). In-memory state is single-process only; multi-instance production deployments should use a shared store (e.g., Redis) or API gateway.
 2. **Private-browser visual / console / responsive verification:** Automated Chrome inspection (`DevToolsActivePort`) was unavailable on this machine, so automated console-error and viewport checks across all 4 workspaces were **not** executed here. (User manually reviewed live screenshots during M3.5 and approved fixes.)
-3. **Human CV ground-truth metrics pending:** Exact Precision, Recall, F1, and Mean IoU require manual annotation in `backend/data/gt_frames/annotate.html`.
-4. **Public ingest endpoint rate limiting:** `POST /api/scenarios/ingest` enforces `MAX_UPLOAD_BYTES` (`5 MB` → `413`), Pydantic schema bounds (`frames <= 5000`, `observations <= 50`), and `extra="forbid"` (`422`), but does **not** apply per-IP rate limiting (only `/api/agent/*` uses `SlidingWindowRateLimiter`).
-5. **Minor `/api/health` label:** Returns `"data_mode": "simulated-seeded-sqlite"` even though 5 prerecorded CV JSON scenarios are also seeded.
-6. **Raw video redistribution:** Raw MP4s (`Videos/`) and annotated previews are excluded from Git and Render pending licensing confirmation; public Render uses honest bounding-box replay.
+3. **Human CV ground-truth metrics pending:** All 15/15 JPEGs in `backend/data/gt_frames/` are verified to match exact `frame_id`s and timestamps in `backend/data/prerecorded/*.json` (`960×540` landscape; `960×1706` portrait for `traffic`). Because prediction `bbox` values are full-resolution, **`bbox_norm` (`[0..1]`)** must be used for IoU matching after manual annotation in `annotate.html`. Exact Precision, Recall, F1, and Mean IoU are **not** fabricated.
+4. **Raw video redistribution:** Raw MP4s (`Videos/`) and annotated previews are excluded from Git and Render pending licensing confirmation; public Render uses honest bounding-box replay. Local development serves real annotated frames via `/api/local-media/*` (`404` in production).

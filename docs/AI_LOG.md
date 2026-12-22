@@ -125,3 +125,14 @@ This log records only what actually happened during development: prompts, output
   - Verified live Render endpoints, latencies (`21.0s` cold start, `278–1,051 ms` warm, `11.0s` Gemini summary, `3.1s` Gemini Q&A, `404` on `/api/local-media/*`), and all 5 prerecorded JSONs.
   - Fixed `README.md` route typo (`POST /api/ingest` → `POST /api/scenarios/ingest`) and disclosed stateless single-turn AI analyst calls (UI renders chat history, but `AgentAskRequest` does not pass prior turns).
   - Created `docs/test_results.md` with exact measured results and honest gaps.
+
+## Entry 14 — Milestone 6.1 Final Release Hardening (2026-12-22)
+- **User prompt:** Implement bounded multi-turn contextual follow-up questions in the LangGraph AI Analyst (reset on scenario switch, untrusted context, grounded in tool results), add per-client rate limiting (`429`) to `POST /api/scenarios/ingest`, fix `/api/health` `data_mode`, verify 15 GT frame alignments, run full checks, push, and verify live Render deployment.
+- **Changes made:**
+  - `backend/app/config.py`: added `ingest_rate_limit_per_minute: int = 10`.
+  - `backend/app/ingestion/schemas.py`: added `ChatHistoryMessage` and bounded `history: list[ChatHistoryMessage]` (`max_length=8`, `max_length=1000` chars) on `AgentAskRequest`.
+  - `backend/app/agent/analyst.py`: updated `SYSTEM_PROMPT` to treat prior turns as untrusted context; updated `ask_analyst()` to include up to the last 8 sanitized turns before the current question.
+  - `backend/app/api/routes.py`: added `_check_ingest_rate_limit()` (`429`) reusing `SlidingWindowRateLimiter`, computed `/api/health` `data_mode` dynamically (`simulated-and-prerecorded-sqlite`), and forwarded `payload.history` to `ask_analyst()`.
+  - `frontend/src/components/AnalystPanel.jsx`: resets chat messages and input on `selectedScenario` change and sends up to the last 8 prior `{role, content}` turns to `/api/agent/ask`.
+  - `backend/tests/test_milestone5.py`: added `test_contextual_history_is_bounded_and_marked_untrusted` and `test_ingest_rate_limit_and_health_data_mode`.
+- **GT frame alignment verified:** All 15/15 JPEGs in `backend/data/gt_frames/` match exact `frame_id`s and timestamps in `backend/data/prerecorded/*.json` (`960×540` landscape; `960×1706` portrait for `traffic`; full-resolution `bbox` differs from resized JPEGs, so `bbox_norm` `[0..1]` must be used for evaluation). No human GT JSON exists yet, so no P/R/F1/IoU metrics are fabricated.
