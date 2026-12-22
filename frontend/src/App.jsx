@@ -526,6 +526,15 @@ export default function App() {
                   observedObjectType={schematicObject}
                   zoneHasObservations={zoneHasObservations}
                   onSelectZone={handleZoneClick}
+                  onBackToSitePlan={() => {
+                    setSelectedZoneOverride(null)
+                    handleScenarioChange('')
+                  }}
+                  onOpenVideoIntelligence={
+                    activeScenarioObj?.source === 'prerecorded'
+                      ? () => setActivePage('video')
+                      : undefined
+                  }
                 />
 
                 {/* Interactive Timeline */}

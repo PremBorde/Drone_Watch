@@ -31,6 +31,8 @@ export default function PropertySchematic({
   observedObjectType,
   zoneHasObservations,
   onSelectZone,
+  onBackToSitePlan,
+  onOpenVideoIntelligence,
 }) {
   const normalizedZone = selectedZone ? String(selectedZone).trim().toLowerCase() : ''
   const isStructure = Object.hasOwn(STRUCTURE_RECTS, normalizedZone)
@@ -84,6 +86,26 @@ export default function PropertySchematic({
                 <p className="mt-0.5 leading-relaxed">{selectedFrame.description}</p>
               </div>
             )}
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+              {onOpenVideoIntelligence && (
+                <button
+                  type="button"
+                  onClick={onOpenVideoIntelligence}
+                  className="rounded-md bg-[#1b4d3e] px-3 py-1.5 text-[11.5px] font-medium text-[#fafaf7] hover:bg-[#143a2e]"
+                >
+                  Open in Video Intelligence
+                </button>
+              )}
+              {onBackToSitePlan && (
+                <button
+                  type="button"
+                  onClick={onBackToSitePlan}
+                  className="rounded-md border border-[#dbd0bd] bg-white px-3 py-1.5 text-[11.5px] font-medium text-[#1a1d1e] hover:bg-[#ebe3d3]"
+                >
+                  Back to site plan
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="overflow-hidden rounded-md border border-[#dbd0bd] bg-[#f2ede2]">
