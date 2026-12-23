@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, ArrowUpRight, Bot, FileText, Maximize2, RotateCcw } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Bot, FileText, KeyRound, Maximize2, RotateCcw } from 'lucide-react'
 import { askAnalyst, fetchSummary } from '../api.js'
+
+const CUSTOM_KEY_STORAGE = 'dronewatch_reviewer_gemini_key_v1'
+
+function loadSessionApiKey() {
+  try {
+    return window.sessionStorage.getItem(CUSTOM_KEY_STORAGE) || ''
+  } catch {
+    return ''
+  }
+}
 
 const DEFAULT_PROMPTS = [
   'Did the blue Ford F150 enter twice?',
@@ -135,8 +145,35 @@ export default function AnalystPanel({
   const [localBusy, setLocalBusy] = useState(false)
   const [localMessages, setLocalMessages] = useState([])
   const [activeScenarioKey, setActiveScenarioKey] = useState(selectedScenario || '')
+  const [customApiKey, setCustomApiKey] = useState(loadSessionApiKey)
+  const [keyDraft, setKeyDraft] = useState('')
+  const [showKeyBox, setShowKeyBox] = useState(false)
   const endRef = useRef(null)
   const idRef = useRef(0)
+
+  function handleSaveKey(e) {
+    e.preventDefault()
+    const trimmed = keyDraft.trim()
+    if (!trimmed) return
+    setCustomApiKey(trimmed)
+    try {
+      window.sessionStorage.setItem(CUSTOM_KEY_STORAGE, trimmed)
+    } catch {
+      // Ignore storage errors
+    }
+    setKeyDraft('')
+    setShowKeyBox(false)
+  }
+
+  function handleClearKey() {
+    setCustomApiKey('')
+    setKeyDraft('')
+    try {
+      window.sessionStorage.removeItem(CUSTOM_KEY_STORAGE)
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
   const isControlled = Array.isArray(controlledMessages) && typeof onPushMessage === 'function'
   const messages = isControlled ? controlledMessages : localMessages
@@ -181,13 +218,14 @@ export default function AnalystPanel({
     pushMessage({ role: 'user', text: 'Give me a one-sentence summary.' })
     setBusy(true)
     try {
-      const res = await fetchSummary(selectedScenario)
+      const res = await fetchSummary(selectedScenario, customApiKey)
       pushMessage({
         role: 'assistant',
         text: res.summary,
         cited_frame_ids: res.cited_frame_ids || [],
         meta: res.ai_used ? 'Gemini summary' : 'Deterministic summary',
       })
+      if (!res.ai_used) setShowKeyBox(true)
     } catch (err) {
       pushMessage({
         role: 'error',
@@ -212,11 +250,14 @@ export default function AnalystPanel({
     pushMessage({ role: 'user', text: q })
     setBusy(true)
     try {
-      const res = await askAnalyst({
-        question: q,
-        scenario_id: selectedScenario || null,
-        history,
-      })
+      const res = await askAnalyst(
+        {
+          question: q,
+          scenario_id: selectedScenario || null,
+          history,
+        },
+        customApiKey,
+      )
       pushMessage({
         role: 'assistant',
         text: res.answer,
@@ -227,6 +268,7 @@ export default function AnalystPanel({
             : 'Gemini'
           : 'Fallback mode',
       })
+      if (!res.ai_used) setShowKeyBox(true)
     } catch (err) {
       pushMessage({
         role: 'error',
@@ -276,6 +318,19 @@ export default function AnalystPanel({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            onClick={() => setShowKeyBox((v) => !v)}
+            aria-label="Use your own Gemini API key"
+            title={customApiKey ? 'Using your session Gemini key' : 'Add your own Gemini key (assessment fallback)'}
+            className={`flex h-7 w-7 items-center justify-center rounded-md border transition ${
+              customApiKey
+                ? 'border-emerald-300 bg-emerald-50 text-[#1b4d3e]'
+                : 'border-[#dbd0bd] bg-white text-[#575248] hover:bg-[#ebe3d3] hover:text-[#1b4d3e]'
+            }`}
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
             onClick={handleSummarize}
             disabled={busy}
             className="inline-flex items-center gap-1 rounded-md border border-[#dbd0bd] bg-[#f5f1e8] px-2 py-1 text-[11px] font-medium text-[#1a1d1e] hover:bg-[#ebe3d3] disabled:opacity-40"
@@ -308,6 +363,47 @@ export default function AnalystPanel({
           )}
         </div>
       </div>
+
+      {/* Assessment-only BYO Gemini API key fallback drawer */}
+      {(showKeyBox || (!aiConfigured && !customApiKey)) && (
+        <form
+          onSubmit={handleSaveKey}
+          className="border-b border-[#ebe3d3] bg-[#f5f1e8] px-3.5 py-2.5 text-[11px]"
+        >
+          <p className="leading-snug text-[#575248]">
+            <strong className="text-[#1a1d1e]">Assessment fallback only:</strong> The demo Gemini
+            API key has limited quota that expires. If it fails, enter your own Gemini key (stays
+            in this browser session only, never stored or logged on the server).
+          </p>
+          <div className="mt-2 flex items-center gap-1.5">
+            <input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={keyDraft}
+              onChange={(e) => setKeyDraft(e.target.value)}
+              placeholder={customApiKey ? 'Session key active — paste new key to replace' : 'Paste Gemini API key (AIza… or AQ.…)'}
+              className="min-w-0 flex-1 rounded-md border border-[#dbd0bd] bg-white px-2.5 py-1 font-mono text-[11px] text-[#1a1d1e] focus:border-[#1b4d3e] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!keyDraft.trim()}
+              className="shrink-0 rounded-md bg-[#1b4d3e] px-2.5 py-1 text-[11px] font-medium text-[#fafaf7] hover:bg-[#143a2e] disabled:opacity-40"
+            >
+              Use key
+            </button>
+            {customApiKey && (
+              <button
+                type="button"
+                onClick={handleClearKey}
+                className="shrink-0 rounded-md border border-[#dbd0bd] bg-white px-2 py-1 text-[11px] font-medium text-[#575248] hover:bg-[#ebe3d3]"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </form>
+      )}
 
       {/* Chat Thread Body */}
       <div

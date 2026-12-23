@@ -348,6 +348,14 @@ def _check_ai_rate_limit(request: Request) -> None:
         )
 
 
+def _resolve_gemini_key(request: Request, fallback_key: str) -> str:
+    """Use optional X-Gemini-API-Key header for this request only (never stored or logged)."""
+    override = request.headers.get("x-gemini-api-key", "").strip()
+    if override and len(override) <= 256:
+        return override
+    return fallback_key
+
+
 @router.get("/agent/summary")
 async def agent_summary_endpoint(
     request: Request,
@@ -361,7 +369,7 @@ async def agent_summary_endpoint(
     return summarize_with_analyst(
         db=db,
         scenario_id=scenario_id,
-        api_key=settings.gemini_api_key,
+        api_key=_resolve_gemini_key(request, settings.gemini_api_key),
         model_name=settings.gemini_model,
         llm_override=llm_override,
     )
@@ -378,7 +386,7 @@ async def agent_ask_endpoint(request: Request, payload: AgentAskRequest) -> dict
         db=db,
         question=payload.question,
         scenario_id=payload.scenario_id,
-        api_key=settings.gemini_api_key,
+        api_key=_resolve_gemini_key(request, settings.gemini_api_key),
         model_name=settings.gemini_model,
         llm_override=llm_override,
         history=[m.model_dump() for m in payload.history],

@@ -68,15 +68,18 @@ export function fetchEventsForScenario(scenarioId) {
   return requestJson(`/api/events${qs}`)
 }
 
-export function fetchSummary(scenarioId) {
+export function fetchSummary(scenarioId, apiKeyOverride = '') {
   const qs = scenarioId ? `?scenario_id=${encodeURIComponent(scenarioId)}` : ''
-  return requestJson(`/api/agent/summary${qs}`)
+  const headers = apiKeyOverride ? { 'X-Gemini-API-Key': apiKeyOverride } : undefined
+  return requestJson(`/api/agent/summary${qs}`, headers ? { headers } : {})
 }
 
-export function askAnalyst(payload) {
+export function askAnalyst(payload, apiKeyOverride = '') {
+  const headers = { 'Content-Type': 'application/json' }
+  if (apiKeyOverride) headers['X-Gemini-API-Key'] = apiKeyOverride
   return requestJson('/api/agent/ask', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(payload),
   })
 }
