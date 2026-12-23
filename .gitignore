@@ -40,6 +40,7 @@ Videos/
 backend/data/gt_frames/
 backend/data/cv_artifacts/
 backend/data/annotated_previews/
+backend/data/voice_models/
 
 # OS / IDE
 .DS_Store

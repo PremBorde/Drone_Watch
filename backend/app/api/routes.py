@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, File, HTTPException, Query, Request, Response, UploadFile
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.analyst import (
     SlidingWindowRateLimiter,
@@ -19,6 +21,8 @@ from app.config import get_settings
 from app.ingestion.pipeline import ingest_scenario, replay_stored_frames
 from app.ingestion.schemas import AgentAskRequest, ReplayRequest, ScenarioInput
 from app.storage.db import Database
+from app.voice.stt import MAX_AUDIO_BYTES, is_stt_available, transcribe_audio_bytes
+from app.voice.tts import is_tts_available, synthesize_speech_wav
 
 router = APIRouter()
 _rate_limiter = SlidingWindowRateLimiter(
@@ -433,3 +437,78 @@ async def local_annotated_frame_endpoint(scenario_id: str, frame_index: int) -> 
         )
     finally:
         cap.release()
+
+
+class SpeakRequest(BaseModel):
+    """Text payload synthesized locally by Piper TTS."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@router.get("/voice/status")
+async def voice_status_endpoint() -> dict[str, bool]:
+    """Report optional local-only STT/TTS availability without exposing paths or internals."""
+    settings = get_settings()
+    if settings.app_env.lower() == "production":
+        return {"stt_available": False, "tts_available": False}
+    return {
+        "stt_available": is_stt_available(),
+        "tts_available": is_tts_available(),
+    }
+
+
+@router.post("/voice/transcribe")
+async def voice_transcribe_endpoint(file: UploadFile = File(...)) -> dict[str, str]:  # noqa: B008
+    """Transcribe an uploaded audio clip locally via Faster-Whisper (disabled in production)."""
+    settings = get_settings()
+    if settings.app_env.lower() == "production":
+        raise HTTPException(status_code=503, detail="Offline voice STT is disabled in production.")
+    if not is_stt_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Offline STT (faster-whisper) is not installed locally.",
+        )
+
+    audio_bytes = await file.read(MAX_AUDIO_BYTES + 1)
+    if len(audio_bytes) > MAX_AUDIO_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Audio exceeds maximum allowed size of {MAX_AUDIO_BYTES} bytes.",
+        )
+    try:
+        text = await asyncio.to_thread(
+            transcribe_audio_bytes,
+            audio_bytes,
+            file.filename or "recording.webm",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Local audio transcription failed.") from exc
+    return {"text": text}
+
+
+@router.post("/voice/speak")
+async def voice_speak_endpoint(payload: SpeakRequest) -> Response:
+    """Synthesize assistant text locally via Piper TTS (disabled in production)."""
+    settings = get_settings()
+    if settings.app_env.lower() == "production":
+        raise HTTPException(status_code=503, detail="Offline voice TTS is disabled in production.")
+    if not is_tts_available():
+        raise HTTPException(
+            status_code=503,
+            detail="Offline TTS (piper-tts + voice model) is not available locally.",
+        )
+    try:
+        wav_bytes = await asyncio.to_thread(synthesize_speech_wav, payload.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Local speech synthesis failed.") from exc
+    return Response(content=wav_bytes, media_type="audio/wav")

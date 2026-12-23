@@ -1,7 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUp, ArrowUpRight, Bot, FileText, KeyRound, Maximize2, RotateCcw } from 'lucide-react'
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Bot,
+  FileText,
+  KeyRound,
+  Loader2,
+  Maximize2,
+  Mic,
+  MicOff,
+  RotateCcw,
+  Square,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 import { askAnalyst, fetchSummary } from '../api.js'
+import { useVoiceControls } from '../hooks/useVoiceControls.js'
 
 const CUSTOM_KEY_STORAGE = 'dronewatch_reviewer_gemini_key_v1'
 
@@ -151,6 +166,12 @@ export default function AnalystPanel({
   const endRef = useRef(null)
   const idRef = useRef(0)
 
+  const voice = useVoiceControls({
+    onTranscribed: (transcript) => {
+      setQuestion(transcript)
+    },
+  })
+
   function handleSaveKey(e) {
     e.preventDefault()
     const trimmed = keyDraft.trim()
@@ -269,6 +290,10 @@ export default function AnalystPanel({
           : 'Fallback mode',
       })
       if (!res.ai_used) setShowKeyBox(true)
+      if (voice.autoSpeak && voice.ttsAvailable && res.answer) {
+        idRef.current += 1
+        voice.speakText(`auto-${idRef.current}`, res.answer)
+      }
     } catch (err) {
       pushMessage({
         role: 'error',
@@ -316,6 +341,24 @@ export default function AnalystPanel({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {voice.ttsAvailable && (
+            <button
+              type="button"
+              onClick={() => {
+                if (voice.speakingMsgId) voice.stopPlayback()
+                voice.setAutoSpeak((v) => !v)
+              }}
+              aria-label={voice.autoSpeak ? 'Mute voice responses' : 'Enable voice responses'}
+              title={voice.autoSpeak ? 'Auto-speak ON (local Piper TTS)' : 'Auto-speak OFF'}
+              className={`flex h-7 w-7 items-center justify-center rounded-md border transition ${
+                voice.autoSpeak
+                  ? 'border-emerald-300 bg-emerald-50 text-[#1b4d3e]'
+                  : 'border-[#dbd0bd] bg-white text-[#575248] hover:bg-[#ebe3d3] hover:text-[#1b4d3e]'
+              }`}
+            >
+              {voice.autoSpeak ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowKeyBox((v) => !v)}
@@ -472,6 +515,29 @@ export default function AnalystPanel({
                         <SafeMarkdown text={m.text} />
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 px-1">
+                        {voice.ttsAvailable && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              voice.speakingMsgId === m.id
+                                ? voice.stopPlayback()
+                                : voice.speakText(m.id, m.text)
+                            }
+                            disabled={voice.loadingSpeechId === m.id}
+                            aria-label={voice.speakingMsgId === m.id ? 'Stop playback' : 'Play response'}
+                            title={voice.speakingMsgId === m.id ? 'Stop playback' : 'Speak response locally'}
+                            className="inline-flex items-center gap-1 rounded border border-[#dbd0bd] bg-white px-1.5 py-0.5 text-[10px] font-medium text-[#3a3c3d] hover:border-[#1b4d3e] hover:text-[#1b4d3e] disabled:opacity-40"
+                          >
+                            {voice.loadingSpeechId === m.id ? (
+                              <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                            ) : voice.speakingMsgId === m.id ? (
+                              <Square className="h-2.5 w-2.5" />
+                            ) : (
+                              <Volume2 className="h-2.5 w-2.5" />
+                            )}
+                            {voice.speakingMsgId === m.id ? 'Stop' : 'Speak'}
+                          </button>
+                        )}
                         {m.meta && (
                           <span className="text-[10px] font-medium text-[#6e685e]">{m.meta}</span>
                         )}
@@ -524,6 +590,36 @@ export default function AnalystPanel({
         }}
         className="border-t border-[#ebe3d3] bg-[#fafaf7] p-3"
       >
+        {(voice.voiceError || voice.recording || voice.transcribing) && (
+          <div
+            className={`mb-2 flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-[10.5px] ${
+              isWorkspace ? 'mx-auto max-w-3xl' : ''
+            } ${
+              voice.voiceError
+                ? 'border-red-200 bg-red-50 text-red-800'
+                : 'border-[#cbe0d7] bg-[#e6f0ec] text-[#143a2e]'
+            }`}
+          >
+            <span className="flex items-center gap-1.5">
+              {voice.recording && <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" />}
+              {voice.transcribing && <Loader2 className="h-3 w-3 animate-spin" />}
+              {voice.voiceError
+                ? voice.voiceError
+                : voice.recording
+                  ? 'Listening… click mic to stop and transcribe locally.'
+                  : 'Transcribing locally with Faster-Whisper…'}
+            </span>
+            {voice.voiceError && (
+              <button
+                type="button"
+                onClick={() => voice.setVoiceError(null)}
+                className="font-semibold underline"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+        )}
         <div
           className={`flex items-center gap-2 rounded-full border border-[#dbd0bd] bg-white py-1.5 pl-4 pr-1.5 focus-within:border-[#1b4d3e] ${
             isWorkspace ? 'mx-auto max-w-3xl' : ''
@@ -537,9 +633,25 @@ export default function AnalystPanel({
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Message analyst…"
+            placeholder={voice.transcribing ? 'Transcribing speech…' : 'Message analyst…'}
             className="min-w-0 flex-1 bg-transparent text-xs text-[#1a1d1e] placeholder-[#6e685e] focus:outline-none"
           />
+          {voice.sttAvailable && (
+            <button
+              type="button"
+              disabled={busy || voice.transcribing}
+              onClick={() => (voice.recording ? voice.stopRecording() : voice.startRecording())}
+              aria-label={voice.recording ? 'Stop recording' : 'Record voice question'}
+              title={voice.recording ? 'Stop recording' : 'Speak question (offline Faster-Whisper)'}
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition disabled:opacity-40 ${
+                voice.recording
+                  ? 'border-red-600 bg-red-600 text-white'
+                  : 'border-[#dbd0bd] bg-[#f5f1e8] text-[#1b4d3e] hover:bg-[#ebe3d3]'
+              }`}
+            >
+              {voice.recording ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+            </button>
+          )}
           <button
             type="submit"
             disabled={busy || !question.trim()}

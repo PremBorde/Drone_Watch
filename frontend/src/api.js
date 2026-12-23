@@ -83,3 +83,31 @@ export function askAnalyst(payload, apiKeyOverride = '') {
     body: JSON.stringify(payload),
   })
 }
+
+export function fetchVoiceStatus() {
+  return requestJson('/api/voice/status')
+}
+
+export async function transcribeAudioBlob(blob, filename = 'recording.webm') {
+  const form = new FormData()
+  form.append('file', blob, filename)
+  return requestJson('/api/voice/transcribe', {
+    method: 'POST',
+    body: form,
+  })
+}
+
+export async function synthesizeSpeechBlob(text) {
+  const res = await fetch('/api/voice/speak', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+  if (!res.ok) {
+    const contentType = res.headers.get('content-type') || ''
+    const data = contentType.includes('application/json') ? await res.json() : await res.text()
+    const detail = typeof data === 'object' && data?.detail ? data.detail : `HTTP ${res.status}`
+    throw new Error(detail)
+  }
+  return res.blob()
+}
