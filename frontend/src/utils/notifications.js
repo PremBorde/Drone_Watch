@@ -7,6 +7,7 @@ export function buildAlertKey(alert, origin = 'historical') {
     alert.zone || '',
     alert.object_type || '',
     alert.triggered_frame_id || '',
+    alert.event_id || alert.alert_id || '',
     origin,
   ].join('::')
 }

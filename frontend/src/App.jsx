@@ -893,6 +893,14 @@ export default function App() {
                               </h3>
                               <p className="mt-0.5 tabular-nums text-[10.5px] text-[#6e685e]">
                                 {formatZone(al.zone)} · {formatIst(al.triggered_at)} IST
+                                {linkedEv?.track_id ? (
+                                  <>
+                                    {' · '}
+                                    <span className="rounded bg-[#ebe3d3]/80 px-1 py-0.5 font-mono text-[9.5px] text-[#1b4d3e]">
+                                      {linkedEv.track_id}
+                                    </span>
+                                  </>
+                                ) : null}
                               </p>
                             </button>
 
@@ -915,7 +923,10 @@ export default function App() {
                               {al.recommendation}
                             </p>
 
-                            <div className="mt-2 flex items-center justify-end">
+                            <div className="mt-2 flex items-center justify-between gap-2">
+                              <span className="truncate font-mono text-[9.5px] text-[#6e685e]">
+                                {al.event_id}
+                              </span>
                               <button
                                 type="button"
                                 onClick={() => {
